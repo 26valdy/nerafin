@@ -21,21 +21,40 @@ class LoginController extends Controller
             'email' => ['required', 'email'],
             'password' => ['required'],
         ], [
-            'email.required' => 'Email wajib diisi.',
-            'email.email' => 'Format email tidak valid.',
+            'email.required' => 'Alamat email wajib diisi.',
+            'email.email' => 'Gunakan format email yang valid, contoh nama@domain.id.',
             'password.required' => 'Password wajib diisi.',
         ]);
 
-        if (Auth::attempt($credentials)) {
+        $remember = $request->boolean('remember');
+
+        if (Auth::attempt($credentials, $remember)) {
             $request->session()->regenerate();
 
-            return redirect()->intended('/');
+            /** @var \App\Models\User $user */
+            $user = Auth::user();
+
+            if ($user->isKetua()) {
+                return redirect()->intended(route('ketua.dashboard'));
+            }
+
+            return redirect()->intended(route('dashboard'));
         }
 
         return back()
             ->withErrors([
-                'email' => 'Email atau password yang dimasukkan salah.',
+                'auth_failed' => 'Data belum valid. Periksa kembali email dan password Anda.',
+                'email' => 'Email atau password yang dimasukkan tidak sesuai.',
             ])
             ->onlyInput('email');
+    }
+
+    public function logout(Request $request): RedirectResponse
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('login');
     }
 }
