@@ -13,33 +13,25 @@ class CategoryController extends Controller
     {
         $query = Category::query();
 
-        if ($request->filled('type')) {
-            $query->where('type', $request->string('type')->toString());
+        if ($request->filled('type') && $request->type !== 'Semua') {
+            $query->where('type', $request->type);
         }
 
         if ($request->filled('search')) {
-            $search = $request->string('search')->toString();
-
-            $query->where('name', 'like', "%{$search}%");
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('code', 'like', "%{$search}%")
+                  ->orWhere('description', 'like', "%{$search}%");
+            });
         }
 
-        $categories = $query
-            ->orderBy('id')
-            ->paginate(6)
-            ->withQueryString();
+        $categories = $query->orderBy('id')->paginate(10)->withQueryString();
 
         $totalCategories = Category::count();
-
-        $activeIncome = Category::where('type', 'Penerimaan')
-            ->where('is_active', true)
-            ->count();
-
-        $activeExpense = Category::where('type', 'Pengeluaran')
-            ->where('is_active', true)
-            ->count();
-
-        $inactiveCategories = Category::where('is_active', false)
-            ->count();
+        $activeIncome = Category::where('type', 'Penerimaan')->where('is_active', true)->count();
+        $activeExpense = Category::where('type', 'Pengeluaran')->where('is_active', true)->count();
+        $inactiveCategories = Category::where('is_active', false)->count();
 
         return view('categories.index', compact(
             'categories',
@@ -50,66 +42,62 @@ class CategoryController extends Controller
         ));
     }
 
-    public function create(): View
-    {
-        return view('categories.create');
-    }
-
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
+            'code' => ['nullable', 'string', 'max:50'],
             'type' => ['required', 'in:Penerimaan,Pengeluaran'],
             'name' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
             'is_active' => ['required', 'boolean'],
         ], [
             'type.required' => 'Jenis kategori wajib dipilih.',
-            'type.in' => 'Jenis kategori tidak valid.',
+            'type.in' => 'Jenis kategori harus Penerimaan atau Pengeluaran.',
             'name.required' => 'Nama kategori wajib diisi.',
-            'name.max' => 'Nama kategori maksimal 255 karakter.',
             'is_active.required' => 'Status kategori wajib dipilih.',
-            'is_active.boolean' => 'Status kategori tidak valid.',
         ]);
 
         Category::create($validated);
 
-        return redirect()
-            ->route('categories.index')
-            ->with('success', 'Kategori berhasil ditambahkan.');
-    }
-
-    public function edit(Category $category): View
-    {
-        return view('categories.edit', compact('category'));
+        return redirect()->route('categories.index')->with('success', 'Kategori baru berhasil ditambahkan.');
     }
 
     public function update(Request $request, Category $category): RedirectResponse
     {
         $validated = $request->validate([
+            'code' => ['nullable', 'string', 'max:50'],
             'type' => ['required', 'in:Penerimaan,Pengeluaran'],
             'name' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
             'is_active' => ['required', 'boolean'],
         ], [
             'type.required' => 'Jenis kategori wajib dipilih.',
-            'type.in' => 'Jenis kategori tidak valid.',
+            'type.in' => 'Jenis kategori harus Penerimaan atau Pengeluaran.',
             'name.required' => 'Nama kategori wajib diisi.',
-            'name.max' => 'Nama kategori maksimal 255 karakter.',
             'is_active.required' => 'Status kategori wajib dipilih.',
-            'is_active.boolean' => 'Status kategori tidak valid.',
         ]);
 
         $category->update($validated);
 
-        return redirect()
-            ->route('categories.index')
-            ->with('success', 'Kategori berhasil diperbarui.');
+        return redirect()->route('categories.index')->with('success', 'Data kategori berhasil diperbarui.');
+    }
+
+    public function toggleStatus(Category $category): RedirectResponse
+    {
+        $category->update(['is_active' => !$category->is_active]);
+        $statusText = $category->is_active ? 'diaktifkan' : 'dinonaktifkan';
+
+        return redirect()->route('categories.index')->with('success', "Kategori {$category->name} berhasil {$statusText}.");
     }
 
     public function destroy(Category $category): RedirectResponse
     {
+        if ($category->transactions()->exists()) {
+            return back()->with('error', 'Kategori tidak dapat dihapus karena sudah memiliki transaksi terkait.');
+        }
+
         $category->delete();
 
-        return redirect()
-            ->route('categories.index')
-            ->with('success', 'Kategori berhasil dihapus.');
+        return redirect()->route('categories.index')->with('success', 'Kategori berhasil dihapus.');
     }
 }
