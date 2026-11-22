@@ -28,4 +28,14 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function isBendahara(): bool
+    {
+        return $this->role === 'Bendahara';
+    }
+
+    public function isKetua(): bool
+    {
+        return $this->role === 'Ketua';
+    }
 }
