@@ -1,0 +1,229 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Assessor;
+use App\Models\AssessorSaving;
+use App\Models\Category;
+use App\Models\FundAllocation;
+use App\Models\Transaction;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+class TransactionController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $query = Transaction::with(['category', 'fundAllocation', 'assessor', 'creator']);
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('transaction_code', 'like', "%{$search}%")
+                  ->orWhere('description', 'like', "%{$search}%")
+                  ->orWhereHas('category', function ($cq) use ($search) {
+                      $cq->where('name', 'like', "%{$search}%");
+                  });
+            });
+        }
+
+        if ($request->filled('type') && $request->type !== 'Semua jenis') {
+            $query->where('type', $request->type);
+        }
+
+        if ($request->filled('status') && $request->status !== 'Semua status') {
+            $query->where('status', strtolower($request->status));
+        }
+
+        if ($request->filled('period')) {
+            // Period format: YYYY-MM
+            $parts = explode('-', $request->period);
+            if (count($parts) === 2) {
+                $query->whereYear('transaction_date', $parts[0])
+                      ->whereMonth('transaction_date', $parts[1]);
+            }
+        }
+
+        $transactions = $query->orderByDesc('transaction_date')
+            ->orderByDesc('id')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('transactions.index', compact('transactions'));
+    }
+
+    public function create(): View
+    {
+        $categories = Category::where('is_active', true)->orderBy('name')->get();
+        $allocations = FundAllocation::where('is_active', true)->orderBy('name')->get();
+        $assessors = Assessor::with(['savings' => function ($q) {
+            $q->where('year', 2026);
+        }])->where('is_active', true)->orderBy('name')->get();
+
+        return view('transactions.create', compact('categories', 'allocations', 'assessors'));
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $rules = [
+            'transaction_date' => ['required', 'date'],
+            'type' => ['required', 'in:Penerimaan,Pengeluaran'],
+            'category_id' => ['required', 'exists:categories,id'],
+            'description' => ['required', 'string'],
+            'amount' => ['required', 'numeric', 'min:1'],
+            'fund_allocation_id' => ['nullable', 'exists:fund_allocations,id'],
+            'assessor_id' => ['nullable', 'exists:assessors,id'],
+            'saving_used_amount' => ['nullable', 'numeric', 'min:0'],
+            'proof_file' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+        ];
+
+        $messages = [
+            'transaction_date.required' => 'Tanggal wajib diisi.',
+            'type.required' => 'Jenis transaksi wajib dipilih.',
+            'category_id.required' => 'Kategori wajib dipilih.',
+            'description.required' => 'Keterangan wajib diisi.',
+            'amount.required' => 'Jumlah transaksi wajib diisi.',
+            'amount.min' => 'Jumlah harus lebih dari 0.',
+        ];
+
+        $validated = $request->validate($rules, $messages);
+
+        // Custom validation 1: Check category type matches transaction type
+        $category = Category::find($validated['category_id']);
+        if (!$category || !$category->is_active) {
+            return back()->withErrors(['category_id' => 'Kategori yang dipilih tidak aktif atau tidak valid.'])->withInput();
+        }
+
+        if ($category->type !== $validated['type']) {
+            return back()->withErrors([
+                'category_id' => "Kategori \"{$category->name}\" hanya untuk jenis {$category->type}.",
+            ])->withInput();
+        }
+
+        // Custom validation 2: If saving usage is specified, validate against assessor saving balance
+        $savingUsed = (float) ($validated['saving_used_amount'] ?? 0);
+        $assessorSavingId = null;
+
+        if ($savingUsed > 0) {
+            if (empty($validated['assessor_id'])) {
+                return back()->withErrors(['assessor_id' => 'Asesor harus dipilih jika menggunakan tabungan asesor.'])->withInput();
+            }
+
+            $assessor = Assessor::with('savings')->find($validated['assessor_id']);
+            $saving = $assessor ? $assessor->savings()->where('year', 2026)->first() : null;
+            $available = $saving ? (float) $saving->ending_balance : 0.0;
+
+            if ($savingUsed > $available) {
+                return back()->withErrors([
+                    'saving_used_amount' => 'Melebihi saldo tabungan Rp ' . number_format($available, 0, ',', '.') . '.',
+                ])->withInput();
+            }
+
+            $assessorSavingId = $saving?->id;
+        }
+
+        // Handle attachment upload if present
+        $proofDoc = null;
+        if ($request->hasFile('proof_file')) {
+            $file = $request->file('proof_file');
+            $fileName = time() . '_' . $file->getClientOriginalName();
+            $file->storeAs('proofs', $fileName, 'public');
+            $proofDoc = $fileName;
+        }
+
+        Transaction::create([
+            'transaction_date' => $validated['transaction_date'],
+            'type' => $validated['type'],
+            'description' => $validated['description'],
+            'amount' => $validated['amount'],
+            'category_id' => $validated['category_id'],
+            'fund_allocation_id' => $validated['fund_allocation_id'] ?? null,
+            'assessor_id' => $validated['assessor_id'] ?? null,
+            'assessor_saving_id' => $assessorSavingId,
+            'saving_used_amount' => $savingUsed,
+            'proof_document' => $proofDoc,
+            'status' => 'pending',
+            'created_by' => Auth::id() ?? 1,
+        ]);
+
+        return redirect()->route('transactions.index')
+            ->with('success', 'Transaksi berhasil disimpan dan diajukan untuk persetujuan Ketua.');
+    }
+
+    public function show(Transaction $transaction): View
+    {
+        $transaction->load(['category', 'fundAllocation', 'assessor', 'assessorSaving', 'creator', 'approver']);
+        return view('transactions.show', compact('transaction'));
+    }
+
+    public function export(Request $request): StreamedResponse
+    {
+        $fileName = 'Riwayat_Transaksi_LSP_' . date('Ymd_His') . '.csv';
+
+        $query = Transaction::with(['category', 'fundAllocation', 'assessor', 'creator']);
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('transaction_code', 'like', "%{$search}%")
+                  ->orWhere('description', 'like', "%{$search}%")
+                  ->orWhereHas('category', function ($cq) use ($search) {
+                      $cq->where('name', 'like', "%{$search}%");
+                  });
+            });
+        }
+
+        if ($request->filled('type') && $request->type !== 'Semua jenis') {
+            $query->where('type', $request->type);
+        }
+
+        if ($request->filled('status') && $request->status !== 'Semua status') {
+            $query->where('status', strtolower($request->status));
+        }
+
+        if ($request->filled('period')) {
+            $parts = explode('-', $request->period);
+            if (count($parts) === 2) {
+                $query->whereYear('transaction_date', $parts[0])
+                      ->whereMonth('transaction_date', $parts[1]);
+            }
+        }
+
+        $transactions = $query->orderByDesc('transaction_date')->orderByDesc('id')->get();
+
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"{$fileName}\"",
+            'Pragma' => 'no-cache',
+            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
+            'Expires' => '0',
+        ];
+
+        $callback = function () use ($transactions) {
+            $output = fopen('php://output', 'w');
+            fprintf($output, chr(0xEF).chr(0xBB).chr(0xBF));
+
+            fputcsv($output, ['ID TRANSAKSI', 'TANGGAL', 'JENIS', 'KATEGORI', 'POS DANA', 'JUMLAH', 'STATUS', 'KETERANGAN']);
+
+            foreach ($transactions as $t) {
+                fputcsv($output, [
+                    $t->transaction_code,
+                    $t->transaction_date->format('d M Y'),
+                    $t->type,
+                    $t->category?->name ?? '-',
+                    $t->fundAllocation?->name ?? '-',
+                    number_format($t->amount, 0, ',', '.'),
+                    ucfirst($t->status),
+                    $t->description,
+                ]);
+            }
+
+            fclose($output);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
+}

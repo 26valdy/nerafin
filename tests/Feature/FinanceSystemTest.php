@@ -1,0 +1,260 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Assessor;
+use App\Models\AssessorSaving;
+use App\Models\Category;
+use App\Models\FundAllocation;
+use App\Models\OpeningBalance;
+use App\Models\Transaction;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use Tests\TestCase;
+
+class FinanceSystemTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected User $bendahara;
+    protected User $ketua;
+    protected Category $categoryIncome;
+    protected Category $categoryExpense;
+    protected FundAllocation $allocation;
+    protected Assessor $assessor;
+    protected AssessorSaving $saving;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->bendahara = User::create([
+            'name' => 'Dewi Sartika',
+            'email' => 'bendahara@lsp-nusantara.id',
+            'password' => Hash::make('Bendahara123'),
+            'role' => 'Bendahara',
+        ]);
+
+        $this->ketua = User::create([
+            'name' => 'Ahmad Rizki',
+            'email' => 'ketua@lsp-nusantara.id',
+            'password' => Hash::make('Ketua12345'),
+            'role' => 'Ketua',
+        ]);
+
+        $this->categoryIncome = Category::create([
+            'code' => 'KAT-001',
+            'type' => 'Penerimaan',
+            'name' => 'Biaya Sertifikasi',
+            'is_active' => true,
+        ]);
+
+        $this->categoryExpense = Category::create([
+            'code' => 'KAT-003',
+            'type' => 'Pengeluaran',
+            'name' => 'Honor Asesor',
+            'is_active' => true,
+        ]);
+
+        $this->allocation = FundAllocation::create([
+            'code' => 'AL-2026-001',
+            'year' => 2026,
+            'name' => 'Program Sertifikasi',
+            'budget_amount' => 100000000,
+            'is_active' => true,
+        ]);
+
+        $this->assessor = Assessor::create([
+            'code' => 'ASR-001',
+            'name' => 'Dr. Rina Marlina, M.Pd.',
+            'no_registration' => 'MET.000.001234',
+            'competency_field' => 'Teknik Komputer & Jaringan',
+            'is_active' => true,
+        ]);
+
+        $this->saving = AssessorSaving::create([
+            'assessor_id' => $this->assessor->id,
+            'year' => 2026,
+            'saved_amount' => 5000000,
+            'used_amount' => 1000000,
+        ]);
+
+        OpeningBalance::create([
+            'year' => 2026,
+            'date' => '2026-01-01',
+            'amount' => 100000000,
+            'description' => 'Saldo awal 2026',
+        ]);
+    }
+
+    public function test_login_as_bendahara_redirects_to_bendahara_dashboard(): void
+    {
+        $response = $this->post('/login', [
+            'email' => 'bendahara@lsp-nusantara.id',
+            'password' => 'Bendahara123',
+        ]);
+
+        $response->assertRedirect(route('dashboard'));
+        $this->assertAuthenticatedAs($this->bendahara);
+    }
+
+    public function test_login_as_ketua_redirects_to_ketua_dashboard(): void
+    {
+        $response = $this->post('/login', [
+            'email' => 'ketua@lsp-nusantara.id',
+            'password' => 'Ketua12345',
+        ]);
+
+        $response->assertRedirect(route('ketua.dashboard'));
+        $this->assertAuthenticatedAs($this->ketua);
+    }
+
+    public function test_ketua_cannot_access_bendahara_routes(): void
+    {
+        $response = $this->actingAs($this->ketua)->get('/categories');
+        $response->assertStatus(403);
+    }
+
+    public function test_bendahara_can_create_category(): void
+    {
+        $response = $this->actingAs($this->bendahara)->post('/categories', [
+            'type' => 'Penerimaan',
+            'name' => 'Pendapatan Seminar',
+            'is_active' => 1,
+        ]);
+
+        $response->assertRedirect(route('categories.index'));
+        $this->assertDatabaseHas('categories', ['name' => 'Pendapatan Seminar']);
+    }
+
+    public function test_transaction_fails_if_category_type_mismatches(): void
+    {
+        $response = $this->actingAs($this->bendahara)->post('/transactions', [
+            'transaction_date' => '2026-09-25',
+            'type' => 'Pengeluaran',
+            'category_id' => $this->categoryIncome->id, // Income category used for expense!
+            'description' => 'Salah jenis kategori',
+            'amount' => 1000000,
+        ]);
+
+        $response->assertSessionHasErrors('category_id');
+    }
+
+    public function test_transaction_fails_if_assessor_saving_usage_exceeds_balance(): void
+    {
+        // Available balance is 5,000,000 - 1,000,000 = 4,000,000
+        $response = $this->actingAs($this->bendahara)->post('/transactions', [
+            'transaction_date' => '2026-09-25',
+            'type' => 'Pengeluaran',
+            'category_id' => $this->categoryExpense->id,
+            'description' => 'Honor asesor melebihi tabungan',
+            'amount' => 6000000,
+            'assessor_id' => $this->assessor->id,
+            'saving_used_amount' => 5000000, // Exceeds 4,000,000!
+        ]);
+
+        $response->assertSessionHasErrors('saving_used_amount');
+    }
+
+    public function test_bendahara_can_submit_valid_transaction_as_pending(): void
+    {
+        $response = $this->actingAs($this->bendahara)->post('/transactions', [
+            'transaction_date' => '2026-09-25',
+            'type' => 'Pengeluaran',
+            'category_id' => $this->categoryExpense->id,
+            'fund_allocation_id' => $this->allocation->id,
+            'description' => 'Pembayaran honor valid',
+            'amount' => 2000000,
+            'assessor_id' => $this->assessor->id,
+            'saving_used_amount' => 500000,
+        ]);
+
+        $response->assertRedirect(route('transactions.index'));
+        $this->assertDatabaseHas('transactions', [
+            'description' => 'Pembayaran honor valid',
+            'status' => 'pending',
+            'saving_used_amount' => 500000,
+        ]);
+    }
+
+    public function test_ketua_can_approve_transaction_and_updates_saving(): void
+    {
+        $transaction = Transaction::create([
+            'transaction_code' => 'TRX-260925-001',
+            'transaction_date' => '2026-09-25',
+            'type' => 'Pengeluaran',
+            'description' => 'Uji kompetensi asesor',
+            'amount' => 1500000,
+            'category_id' => $this->categoryExpense->id,
+            'assessor_id' => $this->assessor->id,
+            'assessor_saving_id' => $this->saving->id,
+            'saving_used_amount' => 500000,
+            'status' => 'pending',
+            'created_by' => $this->bendahara->id,
+        ]);
+
+        $initialUsed = $this->saving->fresh()->used_amount;
+
+        $response = $this->actingAs($this->ketua)->post("/approvals/{$transaction->id}/approve");
+
+        $response->assertRedirect(route('approvals.index'));
+        $this->assertEquals('approved', $transaction->fresh()->status);
+        $this->assertEquals($this->ketua->id, $transaction->fresh()->approved_by);
+        $this->assertEquals($initialUsed + 500000, $this->saving->fresh()->used_amount);
+    }
+
+    public function test_ketua_can_reject_transaction(): void
+    {
+        $transaction = Transaction::create([
+            'transaction_code' => 'TRX-260925-002',
+            'transaction_date' => '2026-09-25',
+            'type' => 'Pengeluaran',
+            'description' => 'Nota tidak sah',
+            'amount' => 750000,
+            'category_id' => $this->categoryExpense->id,
+            'status' => 'pending',
+            'created_by' => $this->bendahara->id,
+        ]);
+
+        $response = $this->actingAs($this->ketua)->post("/approvals/{$transaction->id}/reject", [
+            'rejection_note' => 'Nota pembelian belum dilampirkan.',
+        ]);
+
+        $response->assertRedirect(route('approvals.index'));
+        $this->assertEquals('rejected', $transaction->fresh()->status);
+        $this->assertEquals('Nota pembelian belum dilampirkan.', $transaction->fresh()->rejection_note);
+    }
+
+    public function test_exports_return_successful_csv_streams(): void
+    {
+        // 1. Assessors export
+        $response = $this->actingAs($this->bendahara)->get('/assessors-export');
+        $response->assertStatus(200);
+        $response->assertHeader('content-type', 'text/csv; charset=UTF-8');
+
+        // 2. Assessor savings export
+        $response = $this->actingAs($this->bendahara)->get('/assessor-savings-export?year=2026');
+        $response->assertStatus(200);
+        $response->assertHeader('content-type', 'text/csv; charset=UTF-8');
+
+        // 3. Transactions export
+        $response = $this->actingAs($this->bendahara)->get('/transactions-export');
+        $response->assertStatus(200);
+        $response->assertHeader('content-type', 'text/csv; charset=UTF-8');
+
+        // 4. Cash book export
+        $response = $this->actingAs($this->bendahara)->get('/cash-book/export?year=2026&month=9');
+        $response->assertStatus(200);
+        $response->assertHeader('content-type', 'text/csv; charset=UTF-8');
+
+        // 5. Financial report export excel
+        $response = $this->actingAs($this->bendahara)->get('/financial-reports/export-excel');
+        $response->assertStatus(200);
+        $response->assertHeader('content-type', 'text/csv; charset=UTF-8');
+
+        // 6. Financial report export pdf
+        $response = $this->actingAs($this->bendahara)->get('/financial-reports/export-pdf');
+        $response->assertStatus(200);
+    }
+}

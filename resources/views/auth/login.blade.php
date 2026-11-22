@@ -1,757 +1,189 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Login - Keuangan LSP</title>
-
-    <style>
-        :root {
-            --navy: #0b2341;
-            --teal: #108b83;
-            --teal-dark: #0d8179;
-            --bg: #f4f7fa;
-            --text: #1e2a3d;
-            --text-soft: #607089;
-            --text-muted: #91a0b5;
-            --border: #c8d4e1;
-            --danger: #d94343;
-            --danger-bg: #fff1f1;
-            --white: #ffffff;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            min-height: 100vh;
-            font-family:
-                Inter,
-                ui-sans-serif,
-                system-ui,
-                -apple-system,
-                BlinkMacSystemFont,
-                "Segoe UI",
-                sans-serif;
-
-            background: var(--bg);
-            color: var(--text);
-        }
-
-        .page {
-            min-height: 100vh;
-            display: grid;
-            grid-template-columns: 41.7% 58.3%;
-        }
-
-        /* =========================
-           LEFT SIDE
-        ========================= */
-
-        .left {
-            background: var(--navy);
-            color: white;
-
-            display: flex;
-            flex-direction: column;
-
-            padding: 56px;
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .brand-icon {
-            width: 44px;
-            height: 44px;
-
-            border-radius: 9px;
-
-            background: var(--teal);
-
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .brand-icon svg {
-            width: 23px;
-            height: 23px;
-            stroke: white;
-        }
-
-        .brand-title {
-            font-size: 18px;
-            font-weight: 500;
-            line-height: 1.2;
-        }
-
-        .brand-subtitle {
-            margin-top: 4px;
-
-            color: #94a7bf;
-            font-size: 12px;
-        }
-
-        .left-content {
-            margin-top: auto;
-            margin-bottom: auto;
-
-            max-width: 470px;
-        }
-
-        .security-icon {
-            width: 56px;
-            height: 56px;
-
-            border-radius: 12px;
-
-            background: #123d61;
-
-            display: flex;
-            align-items: center;
-            justify-content: center;
-
-            margin-bottom: 24px;
-        }
-
-        .security-icon svg {
-            width: 22px;
-            height: 22px;
-
-            stroke: #0ea69b;
-        }
-
-        .left-heading {
-            font-size: 37px;
-            line-height: 1.12;
-
-            font-weight: 400;
-            letter-spacing: -0.7px;
-        }
-
-        .left-description {
-            margin-top: 22px;
-
-            color: #a0b3c9;
-
-            font-size: 15px;
-            line-height: 1.7;
-        }
-
-        .benefits {
-            margin-top: 20px;
-
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .benefit {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-
-            font-size: 13px;
-            color: #edf3f8;
-        }
-
-        .benefit-icon {
-            width: 16px;
-            height: 16px;
-
-            border: 1px solid #0da296;
-            border-radius: 50%;
-
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .benefit-icon svg {
-            width: 9px;
-            height: 9px;
-
-            stroke: #0da296;
-        }
-
-        .copyright {
-            color: #96a9bf;
-            font-size: 11px;
-        }
-
-        /* =========================
-           RIGHT SIDE
-        ========================= */
-
-        .right {
-            min-width: 0;
-
-            display: flex;
-            align-items: center;
-            justify-content: center;
-
-            padding: 40px;
-        }
-
-        .login-card {
-            width: 100%;
-            max-width: 440px;
-
-            padding: 34px 35px 30px;
-
-            background: var(--white);
-
-            border: 1px solid #d4dde8;
-            border-radius: 17px;
-
-            box-shadow:
-                0 8px 28px rgba(17, 42, 69, 0.08);
-        }
-
-        .login-title {
-            font-size: 29px;
-            font-weight: 400;
-
-            letter-spacing: -0.5px;
-        }
-
-        .login-description {
-            margin-top: 8px;
-
-            color: var(--text-soft);
-
-            font-size: 13px;
-            line-height: 1.55;
-        }
-
-        .form {
-            margin-top: 24px;
-        }
-
-        .field {
-            margin-bottom: 17px;
-        }
-
-        .label {
-            display: block;
-
-            margin-bottom: 7px;
-
-            color: var(--text);
-            font-size: 11px;
-            font-weight: 500;
-        }
-
-        .input-wrapper {
-            position: relative;
-        }
-
-        .input-icon {
-            position: absolute;
-
-            left: 12px;
-            top: 50%;
-
-            transform: translateY(-50%);
-
-            width: 16px;
-            height: 16px;
-
-            stroke: #8d9db2;
-
-            pointer-events: none;
-        }
-
-        .input {
-            width: 100%;
-            height: 43px;
-
-            padding: 0 13px 0 35px;
-
-            border: 1px solid var(--border);
-            border-radius: 10px;
-
-            background: #ffffff;
-
-            outline: none;
-
-            color: var(--text);
-
-            font-size: 13px;
-
-            transition: 0.15s ease;
-        }
-
-        .input::placeholder {
-            color: #93a1b5;
-        }
-
-        .input:focus {
-            border-color: var(--teal);
-            box-shadow: 0 0 0 3px rgba(16, 139, 131, 0.08);
-        }
-
-        .input.error {
-            border-color: var(--danger);
-            background: #fffafa;
-        }
-
-        .error-message {
-            margin-top: 6px;
-
-            color: var(--danger);
-
-            font-size: 11px;
-        }
-
-        .login-options {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-
-            margin-top: 2px;
-        }
-
-        .remember {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-
-            color: var(--text-soft);
-            font-size: 11px;
-        }
-
-        .remember input {
-            width: 15px;
-            height: 15px;
-            accent-color: var(--teal);
-        }
-
-        .forgot {
-            color: var(--teal);
-
-            font-size: 11px;
-            font-weight: 500;
-        }
-
-        .submit-button {
-            width: 100%;
-            height: 43px;
-
-            margin-top: 17px;
-
-            border: none;
-            border-radius: 10px;
-
-            background: var(--teal);
-            color: white;
-
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 9px;
-
-            cursor: pointer;
-
-            font-size: 13px;
-            font-weight: 500;
-
-            transition: 0.15s ease;
-        }
-
-        .submit-button:hover {
-            background: var(--teal-dark);
-        }
-
-        .submit-button svg {
-            width: 15px;
-            height: 15px;
-
-            stroke: white;
-        }
-
-        .access-note {
-            margin-top: 25px;
-
-            text-align: center;
-
-            color: #91a0b5;
-
-            font-size: 10px;
-            line-height: 1.5;
-        }
-
-        @media (max-width: 900px) {
-            .page {
-                grid-template-columns: 1fr;
-            }
-
-            .left {
-                min-height: 310px;
-                padding: 30px;
-            }
-
-            .left-content {
-                margin-top: 70px;
-                margin-bottom: 30px;
-            }
-
-            .left-heading {
-                font-size: 30px;
-            }
-
-            .right {
-                padding: 30px 20px;
-            }
-        }
-
-        @media (max-width: 520px) {
-            .left {
-                padding: 24px;
-            }
-
-            .login-card {
-                padding: 27px 22px 24px;
-            }
-
-            .left-description,
-            .benefits {
-                display: none;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-<div class="page">
-
-    {{-- LEFT --}}
-
-    <section class="left">
-
-        <div class="brand">
-
-            <div class="brand-icon">
-                <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke-width="1.7"
-                >
-                    <path d="M3 10h18"></path>
-                    <path d="M5 10v9"></path>
-                    <path d="M9 10v9"></path>
-                    <path d="M15 10v9"></path>
-                    <path d="M19 10v9"></path>
-                    <path d="M2 19h20"></path>
-                    <path d="M4 10 12 4l8 6"></path>
+@extends('layouts.guest')
+
+@section('title', 'Login - Keuangan LSP')
+
+@section('content')
+<div class="min-h-screen grid grid-cols-1 lg:grid-cols-12">
+    <!-- LEFT SIDEBAR / HERO -->
+    <div class="lg:col-span-5 bg-navy text-white flex flex-col justify-between p-12 lg:p-16">
+        <!-- Brand Header -->
+        <div class="flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-teal flex items-center justify-center text-white shadow-sm">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
                 </svg>
             </div>
-
             <div>
-                <div class="brand-title">
-                    Keuangan LSP
-                </div>
-
-                <div class="brand-subtitle">
-                    Sistem Pengelolaan Keuangan
-                </div>
+                <h1 class="text-base font-semibold leading-tight tracking-wide">Keuangan LSP</h1>
+                <p class="text-xs text-[#94a7bf] mt-0.5">Sistem Pengelolaan Keuangan</p>
             </div>
-
         </div>
 
-
-        <div class="left-content">
-
-            <div class="security-icon">
-
-                <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke-width="1.7"
-                >
-                    <path d="M12 3 20 6v6c0 5-3.3 8-8 9-4.7-1-8-4-8-9V6z"></path>
-                    <path d="m9 12 2 2 4-4"></path>
+        <!-- Center Content -->
+        <div class="py-12">
+            <div class="w-12 h-12 rounded-xl bg-navy-soft flex items-center justify-center text-teal mb-6">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
                 </svg>
-
             </div>
-
-            <h1 class="left-heading">
-                Administrasi keuangan yang tertib dan terpercaya.
-            </h1>
-
-            <p class="left-description">
-                Kelola penerimaan, pengeluaran, tabungan asesor, buku kas,
-                dan laporan dalam satu sistem terpadu.
-            </p>
-
-
-            <div class="benefits">
-
-                <div class="benefit">
-
-                    <span class="benefit-icon">
-                        <svg
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke-width="2"
-                        >
-                            <path d="m6 12 4 4 8-8"></path>
-                        </svg>
-                    </span>
-
-                    <span>
-                        Jejak persetujuan yang transparan
-                    </span>
-
-                </div>
-
-
-                <div class="benefit">
-
-                    <span class="benefit-icon">
-                        <svg
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke-width="2"
-                        >
-                            <path d="m6 12 4 4 8-8"></path>
-                        </svg>
-                    </span>
-
-                    <span>
-                        Perhitungan saldo berbasis transaksi Approved
-                    </span>
-
-                </div>
-
-
-                <div class="benefit">
-
-                    <span class="benefit-icon">
-                        <svg
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke-width="2"
-                        >
-                            <path d="m6 12 4 4 8-8"></path>
-                        </svg>
-                    </span>
-
-                    <span>
-                        Data keuangan tersimpan aman
-                    </span>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-        <div class="copyright">
-            © 2026 LSP Kompetensi Nusantara
-        </div>
-
-    </section>
-
-
-    {{-- RIGHT --}}
-
-    <section class="right">
-
-        <div class="login-card">
-
-            <h2 class="login-title">
-                Selamat datang
+            <h2 class="text-3xl font-bold tracking-tight text-white leading-snug max-w-md">
+                Administrasi keuangan yang tertib dan tepercaya.
             </h2>
-
-            <p class="login-description">
-                Masuk menggunakan akun resmi untuk mengakses
-                Sistem Pengelolaan Keuangan LSP.
+            <p class="text-sm text-[#94a7bf] mt-4 leading-relaxed max-w-sm">
+                Kelola penerimaan, pengeluaran, tabungan asesor, buku kas, dan laporan dalam satu sistem terpadu.
             </p>
 
+            <div class="mt-8 space-y-3.5">
+                <div class="flex items-center gap-3 text-sm text-[#c8d4e1]">
+                    <div class="w-5 h-5 rounded-full border border-teal flex items-center justify-center text-teal">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                    </div>
+                    <span>Jejak persetujuan yang transparan</span>
+                </div>
+                <div class="flex items-center gap-3 text-sm text-[#c8d4e1]">
+                    <div class="w-5 h-5 rounded-full border border-teal flex items-center justify-center text-teal">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                    </div>
+                    <span>Perhitungan saldo berbasis transaksi Approved</span>
+                </div>
+                <div class="flex items-center gap-3 text-sm text-[#c8d4e1]">
+                    <div class="w-5 h-5 rounded-full border border-teal flex items-center justify-center text-teal">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                    </div>
+                    <span>Data keuangan tersimpan aman</span>
+                </div>
+            </div>
+        </div>
 
-            <form
-                class="form"
-                method="POST"
-                action="{{ route('login') }}"
-            >
+        <!-- Footer -->
+        <div class="text-xs text-[#8d9bb0]">
+            &copy; 2026 LSP Kompetensi Nusantara
+        </div>
+    </div>
 
+    <!-- RIGHT LOGIN FORM -->
+    <div class="lg:col-span-7 bg-lspgray-bg flex items-center justify-center p-6 lg:p-12">
+        <div class="w-full max-w-md bg-white rounded-2xl border border-lspgray-border p-8 lg:p-10 shadow-sm">
+            <h2 class="text-2xl font-bold text-lspgray-text">Selamat datang</h2>
+            <p class="text-xs text-lspgray-soft mt-1.5 leading-relaxed">
+                Masuk menggunakan akun resmi untuk mengakses Sistem Pengelolaan Keuangan LSP.
+            </p>
+
+            <!-- Error Banner -->
+            @if($errors->any())
+                <div class="mt-6 p-4 rounded-xl bg-lspred-soft border border-[#f5b8b8] text-lspred text-xs">
+                    <div class="flex items-start gap-2.5">
+                        <svg class="w-4 h-4 text-lspred shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                        </svg>
+                        <div>
+                            <p class="font-semibold text-[#a82222]">Data belum valid</p>
+                            <p class="text-[#b53434] mt-0.5">Lengkapi email dan password sebelum melanjutkan.</p>
+                        </div>
+                    </div>
+                </div>
+            @endif
+
+            <form method="POST" action="{{ route('login.submit') }}" class="mt-6 space-y-4">
                 @csrf
 
-
-                {{-- EMAIL --}}
-
-                <div class="field">
-
-                    <label
-                        class="label"
-                        for="email"
-                    >
+                <!-- Email Input -->
+                <div>
+                    <label for="email" class="block text-xs font-semibold text-lspgray-text mb-1.5">
                         Alamat email *
                     </label>
-
-                    <div class="input-wrapper">
-
-                        <svg
-                            class="input-icon"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke-width="1.6"
-                        >
-                            <rect
-                                x="3"
-                                y="5"
-                                width="18"
-                                height="14"
-                                rx="2"
-                            ></rect>
-
-                            <path d="m3 7 9 6 9-6"></path>
-                        </svg>
-
-                        <input
-                            class="input @error('email') error @enderror"
-                            type="email"
-                            id="email"
-                            name="email"
-                            value="{{ old('email') }}"
-                            placeholder="nama@lsp-nusantara.id"
-                            autocomplete="email"
-                            required
-                            autofocus
-                        >
-
-                    </div>
-
-
-                    @error('email')
-                        <div class="error-message">
-                            {{ $message }}
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-lspgray-muted">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                            </svg>
                         </div>
+                        <input
+                            type="email"
+                            name="email"
+                            id="email"
+                            value="{{ old('email', 'bendahara@lsp-nusantara.id') }}"
+                            placeholder="nama@lsp-nusantara.id"
+                            class="w-full pl-10 pr-4 py-2.5 bg-white border {{ $errors->has('email') ? 'border-lspred focus:border-lspred focus:ring-lspred/20' : 'border-lspgray-border focus:border-teal focus:ring-teal/20' }} rounded-xl text-sm text-lspgray-text placeholder-lspgray-muted focus:outline-none focus:ring-2 transition-colors"
+                            required
+                        >
+                    </div>
+                    @error('email')
+                        <p class="text-[11px] text-lspred mt-1 flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <span>{{ $message }}</span>
+                        </p>
                     @enderror
-
                 </div>
 
-
-                {{-- PASSWORD --}}
-
-                <div class="field">
-
-                    <label
-                        class="label"
-                        for="password"
-                    >
+                <!-- Password Input -->
+                <div>
+                    <label for="password" class="block text-xs font-semibold text-lspgray-text mb-1.5">
                         Password *
                     </label>
-
-                    <div class="input-wrapper">
-
-                        <svg
-                            class="input-icon"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke-width="1.6"
-                        >
-                            <rect
-                                x="5"
-                                y="10"
-                                width="14"
-                                height="10"
-                                rx="2"
-                            ></rect>
-
-                            <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
-
-                            <circle
-                                cx="12"
-                                cy="15"
-                                r="1"
-                            ></circle>
-                        </svg>
-
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-lspgray-muted">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                            </svg>
+                        </div>
                         <input
-                            class="input @error('password') error @enderror"
                             type="password"
-                            id="password"
                             name="password"
+                            id="password"
+                            value="Bendahara123"
                             placeholder="Masukkan password"
-                            autocomplete="current-password"
+                            class="w-full pl-10 pr-4 py-2.5 bg-white border {{ $errors->has('password') ? 'border-lspred focus:border-lspred focus:ring-lspred/20' : 'border-lspgray-border focus:border-teal focus:ring-teal/20' }} rounded-xl text-sm text-lspgray-text placeholder-lspgray-muted focus:outline-none focus:ring-2 transition-colors"
                             required
                         >
-
                     </div>
-
-
                     @error('password')
-                        <div class="error-message">
-                            {{ $message }}
-                        </div>
+                        <p class="text-[11px] text-lspred mt-1 flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <span>{{ $message }}</span>
+                        </p>
                     @enderror
-
                 </div>
 
-
-                <div class="login-options">
-
-                    <label class="remember">
-                        <input
-                            type="checkbox"
-                            disabled
-                        >
-
+                <!-- Remember & Forgot Password -->
+                <div class="flex items-center justify-between text-xs pt-1">
+                    <label class="flex items-center gap-2 cursor-pointer text-lspgray-soft">
+                        <input type="checkbox" name="remember" class="w-4 h-4 rounded border-lspgray-border text-teal focus:ring-teal/20">
                         <span>Ingat saya</span>
                     </label>
-
-                    <span class="forgot">
-                        Lupa password?
-                    </span>
-
+                    <a href="javascript:void(0)" class="text-teal hover:underline font-medium">Lupa password?</a>
                 </div>
 
-
-                <button
-                    type="submit"
-                    class="submit-button"
-                >
-
-                    <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke-width="1.8"
+                <!-- Submit Button -->
+                <div class="pt-2">
+                    <button
+                        type="submit"
+                        class="w-full py-2.5 px-4 bg-teal hover:bg-teal-dark text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-colors"
                     >
-                        <path d="M10 17l5-5-5-5"></path>
-                        <path d="M15 12H3"></path>
-                        <path d="M19 3h2v18h-2"></path>
-                    </svg>
-
-                    <span>
-                        Masuk ke Sistem
-                    </span>
-
-                </button>
-
-
-                <div class="access-note">
-                    Akses dibatasi untuk Bendahara dan Ketua LSP yang berwenang.
+                        <span>Masuk ke Sistem</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                        </svg>
+                    </button>
                 </div>
-
             </form>
 
+            <div class="mt-8 text-center">
+                <p class="text-[11px] text-lspgray-muted">
+                    Akses dibatasi untuk Bendahara dan Ketua LSP yang berwenang.
+                </p>
+            </div>
         </div>
-
-    </section>
-
+    </div>
 </div>
-
-</body>
-</html>
+@endsection
