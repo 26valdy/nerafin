@@ -34,17 +34,17 @@
 
                 <!-- Red Error Alert Box (matching UI/UX 09) -->
                 @if($errors->any())
-                    <div class="p-4 rounded-xl bg-lspred-soft border border-[#f5b8b8] text-xs">
-                        <div class="flex items-start gap-2.5">
-                            <svg class="w-4 h-4 text-lspred shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
-                            </svg>
-                            <div>
-                                <p class="font-bold text-[#a82222]">Transaksi belum dapat disimpan</p>
-                                <p class="text-[#b53434] mt-0.5">Perbaiki {{ $errors->count() }} kesalahan pada form berikut.</p>
-                            </div>
+                <div class="p-4 rounded-xl bg-lspred-soft border border-[#f5b8b8] text-xs">
+                    <div class="flex items-start gap-2.5">
+                        <svg class="w-4 h-4 text-lspred shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                        </svg>
+                        <div>
+                            <p class="font-bold text-[#a82222]">Transaksi belum dapat disimpan</p>
+                            <p class="text-[#b53434] mt-0.5">Perbaiki {{ $errors->count() }} kesalahan pada form berikut.</p>
                         </div>
                     </div>
+                </div>
                 @endif
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -58,16 +58,15 @@
                                 id="input_date"
                                 value="{{ old('transaction_date', date('Y-m-d')) }}"
                                 class="w-full px-3 py-2.5 bg-white border {{ $errors->has('transaction_date') ? 'border-lspred' : 'border-lspgray-border' }} rounded-xl text-xs text-lspgray-text focus:outline-none focus:border-teal"
-                                required
-                            >
+                                required>
                         </div>
                         @error('transaction_date')
-                            <p class="text-[11px] text-lspred mt-1 flex items-center gap-1">
-                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                </svg>
-                                <span>{{ $message }}</span>
-                            </p>
+                        <p class="text-[11px] text-lspred mt-1 flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <span>{{ $message }}</span>
+                        </p>
                         @enderror
                     </div>
 
@@ -79,13 +78,12 @@
                             id="input_type"
                             onchange="filterCategories()"
                             class="w-full px-3 py-2.5 bg-white border {{ $errors->has('type') ? 'border-lspred' : 'border-lspgray-border' }} rounded-xl text-xs text-lspgray-text focus:outline-none focus:border-teal"
-                            required
-                        >
+                            required>
                             <option value="Pengeluaran" {{ old('type') == 'Pengeluaran' ? 'selected' : '' }}>Pengeluaran</option>
                             <option value="Penerimaan" {{ old('type') == 'Penerimaan' ? 'selected' : '' }}>Penerimaan</option>
                         </select>
                         @error('type')
-                            <p class="text-[11px] text-lspred mt-1">{{ $message }}</p>
+                        <p class="text-[11px] text-lspred mt-1">{{ $message }}</p>
                         @enderror
                     </div>
                 </div>
@@ -98,27 +96,25 @@
                         id="input_category"
                         onchange="updateSummary()"
                         class="w-full px-3 py-2.5 bg-white border {{ $errors->has('category_id') ? 'border-lspred' : 'border-lspgray-border' }} rounded-xl text-xs text-lspgray-text focus:outline-none focus:border-teal"
-                        required
-                    >
+                        required>
                         <option value="">-- Pilih Kategori --</option>
                         @foreach($categories as $c)
-                            <option
-                                value="{{ $c->id }}"
-                                data-type="{{ $c->type }}"
-                                {{ old('category_id') == $c->id ? 'selected' : '' }}
-                            >
-                                {{ $c->name }} ({{ $c->type }})
-                            </option>
+                        <option
+                            value="{{ $c->id }}"
+                            data-type="{{ $c->type }}"
+                            {{ old('category_id') == $c->id ? 'selected' : '' }}>
+                            {{ $c->name }} ({{ $c->type }})
+                        </option>
                         @endforeach
                     </select>
                     <p class="text-[11px] text-lspgray-muted mt-1">Kategori ditampilkan sesuai jenis transaksi.</p>
                     @error('category_id')
-                        <p class="text-[11px] text-lspred mt-1 flex items-center gap-1">
-                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                            </svg>
-                            <span>{{ $message }}</span>
-                        </p>
+                    <p class="text-[11px] text-lspred mt-1 flex items-center gap-1">
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span>{{ $message }}</span>
+                    </p>
                     @enderror
                 </div>
 
@@ -131,15 +127,14 @@
                         rows="3"
                         placeholder="Jelaskan tujuan transaksi"
                         class="w-full px-3 py-2.5 bg-white border {{ $errors->has('description') ? 'border-lspred' : 'border-lspgray-border' }} rounded-xl text-xs text-lspgray-text focus:outline-none focus:border-teal"
-                        required
-                    >{{ old('description') }}</textarea>
+                        required>{{ old('description') }}</textarea>
                     @error('description')
-                        <p class="text-[11px] text-lspred mt-1 flex items-center gap-1">
-                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                            </svg>
-                            <span>{{ $message }}</span>
-                        </p>
+                    <p class="text-[11px] text-lspred mt-1 flex items-center gap-1">
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span>{{ $message }}</span>
+                    </p>
                     @enderror
                 </div>
 
@@ -156,22 +151,22 @@
                                 value="{{ old('amount', '') }}"
                                 placeholder="0"
                                 min="1"
-                                step="1000"
+                                step="1"
                                 oninput="updateSummary()"
                                 class="w-full pl-9 pr-3 py-2.5 bg-white border {{ $errors->has('amount') ? 'border-lspred' : 'border-lspgray-border' }} rounded-xl text-xs font-bold text-lspgray-text focus:outline-none focus:border-teal"
-                                required
-                            >
+                                required>
                         </div>
                         <p class="text-[11px] text-lspgray-muted mt-1">Masukkan nilai lebih dari 0.</p>
                         @error('amount')
-                            <p class="text-[11px] text-lspred mt-1 flex items-center gap-1">
-                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                </svg>
-                                <span>{{ $message }}</span>
-                            </p>
+                        <p class="text-[11px] text-lspred mt-1 flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <span>{{ $message }}</span>
+                        </p>
                         @enderror
                     </div>
+
 
                     <!-- Alokasi Dana -->
                     <div>
@@ -180,17 +175,15 @@
                             name="fund_allocation_id"
                             id="input_allocation"
                             onchange="updateSummary()"
-                            class="w-full px-3 py-2.5 bg-white border border-lspgray-border rounded-xl text-xs text-lspgray-text focus:outline-none focus:border-teal"
-                        >
+                            class="w-full px-3 py-2.5 bg-white border border-lspgray-border rounded-xl text-xs text-lspgray-text focus:outline-none focus:border-teal">
                             <option value="">-- Pilih Pos Alokasi --</option>
                             @foreach($allocations as $al)
-                                <option
-                                    value="{{ $al->id }}"
-                                    data-remaining="{{ $al->remaining_amount }}"
-                                    {{ old('fund_allocation_id') == $al->id ? 'selected' : '' }}
-                                >
-                                    {{ $al->name }}
-                                </option>
+                            <option
+                                value="{{ $al->id }}"
+                                data-remaining="{{ $al->remaining_amount }}"
+                                {{ old('fund_allocation_id') == $al->id ? 'selected' : '' }}>
+                                {{ $al->name }}
+                            </option>
                             @endforeach
                         </select>
                         <p id="allocation_remaining_text" class="text-[11px] text-lspgray-muted mt-1">Pilih pos dana alokasi terkait.</p>
@@ -205,21 +198,19 @@
                             name="assessor_id"
                             id="input_assessor"
                             onchange="updateAssessorSaving()"
-                            class="w-full px-3 py-2.5 bg-white border border-lspgray-border rounded-xl text-xs text-lspgray-text focus:outline-none focus:border-teal"
-                        >
+                            class="w-full px-3 py-2.5 bg-white border border-lspgray-border rounded-xl text-xs text-lspgray-text focus:outline-none focus:border-teal">
                             <option value="">-- Pilih Asesor (Opsional) --</option>
                             @foreach($assessors as $as)
-                                @php
-                                    $sv = $as->savings->first();
-                                    $bal = $sv ? $sv->ending_balance : 0;
-                                @endphp
-                                <option
-                                    value="{{ $as->id }}"
-                                    data-balance="{{ $bal }}"
-                                    {{ old('assessor_id') == $as->id ? 'selected' : '' }}
-                                >
-                                    {{ $as->name }}
-                                </option>
+                            @php
+                            $sv = $as->savings->first();
+                            $bal = $sv ? $sv->ending_balance : 0;
+                            @endphp
+                            <option
+                                value="{{ $as->id }}"
+                                data-balance="{{ $bal }}"
+                                {{ old('assessor_id') == $as->id ? 'selected' : '' }}>
+                                {{ $as->name }}
+                            </option>
                             @endforeach
                         </select>
                     </div>
@@ -238,17 +229,16 @@
                                 min="0"
                                 step="1000"
                                 oninput="updateSummary()"
-                                class="w-full pl-9 pr-3 py-2.5 bg-white border {{ $errors->has('saving_used_amount') ? 'border-lspred' : 'border-lspgray-border' }} rounded-xl text-xs font-medium text-lspgray-text focus:outline-none focus:border-teal"
-                            >
+                                class="w-full pl-9 pr-3 py-2.5 bg-white border {{ $errors->has('saving_used_amount') ? 'border-lspred' : 'border-lspgray-border' }} rounded-xl text-xs font-medium text-lspgray-text focus:outline-none focus:border-teal">
                         </div>
                         <p id="assessor_balance_text" class="text-[11px] text-lspgray-muted mt-1">Saldo tersedia Rp 0</p>
                         @error('saving_used_amount')
-                            <p class="text-[11px] text-lspred mt-1 flex items-center gap-1">
-                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                </svg>
-                                <span>{{ $message }}</span>
-                            </p>
+                        <p class="text-[11px] text-lspred mt-1 flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <span>{{ $message }}</span>
+                        </p>
                         @enderror
                     </div>
                 </div>
@@ -260,8 +250,7 @@
                         type="file"
                         name="proof_file"
                         accept=".pdf,.jpg,.jpeg,.png"
-                        class="w-full px-3 py-2 bg-white border border-lspgray-border rounded-xl text-xs text-lspgray-text file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-teal-soft file:text-teal hover:file:bg-teal/20"
-                    >
+                        class="w-full px-3 py-2 bg-white border border-lspgray-border rounded-xl text-xs text-lspgray-text file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-teal-soft file:text-teal hover:file:bg-teal/20">
                 </div>
             </div>
 
@@ -325,14 +314,12 @@
                 <div class="flex items-center gap-3">
                     <a
                         href="{{ route('transactions.index') }}"
-                        class="flex-1 py-2.5 px-4 bg-white border border-lspgray-border hover:bg-lspgray-bg text-lspgray-text rounded-xl text-xs font-semibold text-center transition-colors shadow-xs"
-                    >
+                        class="flex-1 py-2.5 px-4 bg-white border border-lspgray-border hover:bg-lspgray-bg text-lspgray-text rounded-xl text-xs font-semibold text-center transition-colors shadow-xs">
                         Simpan Draft
                     </a>
                     <button
                         type="submit"
-                        class="flex-1 py-2.5 px-4 bg-teal hover:bg-teal-dark text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-2 shadow-xs transition-colors"
-                    >
+                        class="flex-1 py-2.5 px-4 bg-teal hover:bg-teal-dark text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-2 shadow-xs transition-colors">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
                         </svg>
@@ -402,7 +389,7 @@
         document.getElementById('summary_saving_used').textContent = 'Rp ' + savingUsed.toLocaleString('id-ID');
     }
 
-    document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('DOMContentLoaded', function() {
         filterCategories();
         updateAssessorSaving();
         updateSummary();
