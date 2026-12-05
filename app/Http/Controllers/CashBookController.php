@@ -56,6 +56,7 @@ class CashBookController extends Controller
         }
 
         $transactions = $query->orderBy('transaction_date')->orderBy('id')->get();
+        $transactionCount = $transactions->count();
 
         // Calculate running balances
         $runningBalance = $periodOpeningBalance;
@@ -111,7 +112,8 @@ class CashBookController extends Controller
             'year',
             'month',
             'posDanaId',
-            'transactions'
+            'transactions',
+            'transactionCount'
         ));
     }
 

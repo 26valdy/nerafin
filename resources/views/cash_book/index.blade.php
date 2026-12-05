@@ -176,7 +176,7 @@
         <!-- Table Footer -->
         <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-lspgray-border text-xs text-lspgray-muted">
             <div>
-                {{ count($mutations) }} mutasi Approved pada periode ini
+                {{ $transactionCount }} mutasi Approved pada periode ini
             </div>
             <div class="text-lspgreen font-medium flex items-center gap-1.5">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
