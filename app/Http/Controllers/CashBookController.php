@@ -17,6 +17,7 @@ class CashBookController extends Controller
         $year = (int) $request->input('year', 2026);
         $month = (int) $request->input('month', 9); // default September
         $posDanaId = $request->input('pos_dana');
+        $filterPosDana = $posDanaId !== null && $posDanaId !== '' && $posDanaId !== 'Semua';
 
         $allocations = FundAllocation::where('is_active', true)->orderBy('name')->get();
 
@@ -33,14 +34,14 @@ class CashBookController extends Controller
             ->where('type', 'Penerimaan')
             ->whereYear('transaction_date', $year)
             ->where('transaction_date', '<', $startDate)
-            ->when($posDanaId, fn($q) => $q->where('fund_allocation_id', $posDanaId))
+            ->when($filterPosDana, fn($q) => $q->where('fund_allocation_id', $posDanaId))
             ->sum('amount');
 
         $priorExpense = (float) Transaction::where('status', 'approved')
             ->where('type', 'Pengeluaran')
             ->whereYear('transaction_date', $year)
             ->where('transaction_date', '<', $startDate)
-            ->when($posDanaId, fn($q) => $q->where('fund_allocation_id', $posDanaId))
+            ->when($filterPosDana, fn($q) => $q->where('fund_allocation_id', $posDanaId))
             ->sum('amount');
 
         $periodOpeningBalance = $yearlyInitial + $priorIncome - $priorExpense;
@@ -50,7 +51,7 @@ class CashBookController extends Controller
             ->where('status', 'approved')
             ->whereBetween('transaction_date', [$startDate, $endDate]);
 
-        if (!empty($posDanaId) && $posDanaId !== 'Semua') {
+        if ($filterPosDana) {
             $query->where('fund_allocation_id', $posDanaId);
         }
 
@@ -119,6 +120,7 @@ class CashBookController extends Controller
         $year = (int) $request->input('year', 2026);
         $month = (int) $request->input('month', 9);
         $posDanaId = $request->input('pos_dana');
+        $filterPosDana = $posDanaId !== null && $posDanaId !== '' && $posDanaId !== 'Semua';
 
         $startDate = Carbon::create($year, $month, 1)->startOfMonth()->toDateString();
         $endDate = Carbon::create($year, $month, 1)->endOfMonth()->toDateString();
@@ -130,14 +132,14 @@ class CashBookController extends Controller
             ->where('type', 'Penerimaan')
             ->whereYear('transaction_date', $year)
             ->where('transaction_date', '<', $startDate)
-            ->when($posDanaId, fn($q) => $q->where('fund_allocation_id', $posDanaId))
+            ->when($filterPosDana, fn($q) => $q->where('fund_allocation_id', $posDanaId))
             ->sum('amount');
 
         $priorExpense = (float) Transaction::where('status', 'approved')
             ->where('type', 'Pengeluaran')
             ->whereYear('transaction_date', $year)
             ->where('transaction_date', '<', $startDate)
-            ->when($posDanaId, fn($q) => $q->where('fund_allocation_id', $posDanaId))
+            ->when($filterPosDana, fn($q) => $q->where('fund_allocation_id', $posDanaId))
             ->sum('amount');
 
         $runningBalance = $yearlyInitial + $priorIncome - $priorExpense;
@@ -146,7 +148,7 @@ class CashBookController extends Controller
             ->where('status', 'approved')
             ->whereBetween('transaction_date', [$startDate, $endDate]);
 
-        if (!empty($posDanaId) && $posDanaId !== 'Semua') {
+        if ($filterPosDana) {
             $query->where('fund_allocation_id', $posDanaId);
         }
 
