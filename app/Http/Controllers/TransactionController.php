@@ -7,6 +7,7 @@ use App\Models\AssessorSaving;
 use App\Models\Category;
 use App\Models\FundAllocation;
 use App\Models\Transaction;
+use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -59,9 +60,10 @@ class TransactionController extends Controller
     {
         $categories = Category::where('is_active', true)->orderBy('name')->get();
         $allocations = FundAllocation::where('is_active', true)->orderBy('name')->get();
-        $assessors = Assessor::with(['savings' => function ($q) {
-            $q->where('year', 2026);
-        }])->where('is_active', true)->orderBy('name')->get();
+        $assessors = Assessor::with('savings')
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get();
 
         return view('transactions.create', compact('categories', 'allocations', 'assessors'));
     }
@@ -112,8 +114,9 @@ class TransactionController extends Controller
                 return back()->withErrors(['assessor_id' => 'Asesor harus dipilih jika menggunakan tabungan asesor.'])->withInput();
             }
 
+            $savingYear = Carbon::parse($validated['transaction_date'])->year;
             $assessor = Assessor::with('savings')->find($validated['assessor_id']);
-            $saving = $assessor ? $assessor->savings()->where('year', 2026)->first() : null;
+            $saving = $assessor ? $assessor->savings()->where('year', $savingYear)->first() : null;
             $available = $saving ? (float) $saving->ending_balance : 0.0;
 
             if ($savingUsed > $available) {
