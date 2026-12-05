@@ -178,6 +178,33 @@ class FinanceSystemTest extends TestCase
         ]);
     }
 
+    public function test_transaction_uses_assessor_saving_for_transaction_year(): void
+    {
+        $savingForPreviousYear = AssessorSaving::create([
+            'assessor_id' => $this->assessor->id,
+            'year' => 2025,
+            'saved_amount' => 1000000,
+            'used_amount' => 0,
+        ]);
+
+        $response = $this->actingAs($this->bendahara)->post('/transactions', [
+            'transaction_date' => '2025-09-25',
+            'type' => 'Pengeluaran',
+            'category_id' => $this->categoryExpense->id,
+            'description' => 'Penggunaan tabungan tahun sebelumnya',
+            'amount' => 1000000,
+            'assessor_id' => $this->assessor->id,
+            'saving_used_amount' => 500000,
+        ]);
+
+        $response->assertRedirect(route('transactions.index'));
+        $this->assertDatabaseHas('transactions', [
+            'description' => 'Penggunaan tabungan tahun sebelumnya',
+            'assessor_saving_id' => $savingForPreviousYear->id,
+            'status' => 'pending',
+        ]);
+    }
+
     public function test_ketua_can_approve_transaction_and_updates_saving(): void
     {
         $transaction = Transaction::create([

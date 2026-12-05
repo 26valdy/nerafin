@@ -56,6 +56,7 @@
                                 type="date"
                                 name="transaction_date"
                                 id="input_date"
+                                onchange="updateAssessorSaving()"
                                 value="{{ old('transaction_date', date('Y-m-d')) }}"
                                 class="w-full px-3 py-2.5 bg-white border {{ $errors->has('transaction_date') ? 'border-lspred' : 'border-lspgray-border' }} rounded-xl text-xs text-lspgray-text focus:outline-none focus:border-teal"
                                 required>
@@ -202,12 +203,13 @@
                             <option value="">-- Pilih Asesor (Opsional) --</option>
                             @foreach($assessors as $as)
                             @php
-                            $sv = $as->savings->first();
-                            $bal = $sv ? $sv->ending_balance : 0;
+                            $balancesByYear = $as->savings->mapWithKeys(
+                                fn ($saving) => [(string) $saving->year => (float) $saving->ending_balance]
+                            );
                             @endphp
                             <option
                                 value="{{ $as->id }}"
-                                data-balance="{{ $bal }}"
+                                data-balances="{{ $balancesByYear->toJson() }}"
                                 {{ old('assessor_id') == $as->id ? 'selected' : '' }}>
                                 {{ $as->name }}
                             </option>
@@ -358,7 +360,10 @@
     function updateAssessorSaving() {
         const asSelect = document.getElementById('input_assessor');
         const selected = asSelect.options[asSelect.selectedIndex];
-        const balance = selected ? parseFloat(selected.getAttribute('data-balance') || 0) : 0;
+        const dateValue = document.getElementById('input_date').value;
+        const year = dateValue ? dateValue.slice(0, 4) : '';
+        const balancesByYear = selected ? JSON.parse(selected.getAttribute('data-balances') || '{}') : {};
+        const balance = Number(balancesByYear[year] || 0);
         document.getElementById('assessor_balance_text').textContent = 'Saldo tersedia Rp ' + balance.toLocaleString('id-ID');
         updateSummary();
     }
