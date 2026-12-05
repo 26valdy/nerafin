@@ -68,41 +68,53 @@ class FinancialReportController extends Controller
         // Sort by total descending
         usort($categoriesBreakdown, fn($a, $b) => $b['total'] <=> $a['total']);
 
-        // 3. Tren Bulanan (April - September per UI screenshot)
+        // 3. Monthly trend for the selected report period
         $monthlyTrend = [];
-        $months = ['Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep'];
-        $monthNums = [4, 5, 6, 7, 8, 9];
+        $rangeStart = Carbon::parse($startDate)->startOfDay();
+        $rangeEnd = Carbon::parse($endDate)->endOfDay();
+        $filterByAllocation = $posDanaId !== null
+            && $posDanaId !== ''
+            && $posDanaId !== 'Semua';
+        $monthCursor = $rangeStart->copy()->startOfMonth();
 
-        foreach ($monthNums as $idx => $m) {
+        while ($monthCursor->lte($rangeEnd)) {
+            $periodStart = $monthCursor->copy()->startOfMonth();
+            if ($periodStart->lt($rangeStart)) {
+                $periodStart = $rangeStart->copy();
+            }
+
+            $periodEnd = $monthCursor->copy()->endOfMonth();
+            if ($periodEnd->gt($rangeEnd)) {
+                $periodEnd = $rangeEnd->copy();
+            }
+
             $mIncome = (float) Transaction::where('status', 'approved')
                 ->where('type', 'Penerimaan')
-                ->whereYear('transaction_date', 2026)
-                ->whereMonth('transaction_date', $m)
-                ->when($posDanaId, fn($q) => $q->where('fund_allocation_id', $posDanaId))
+                ->whereBetween('transaction_date', [
+                    $periodStart->toDateString(),
+                    $periodEnd->toDateString(),
+                ])
+                ->when($filterByAllocation, fn($q) => $q->where('fund_allocation_id', $posDanaId))
                 ->sum('amount');
 
             $mExpense = (float) Transaction::where('status', 'approved')
                 ->where('type', 'Pengeluaran')
-                ->whereYear('transaction_date', 2026)
-                ->whereMonth('transaction_date', $m)
-                ->when($posDanaId, fn($q) => $q->where('fund_allocation_id', $posDanaId))
+                ->whereBetween('transaction_date', [
+                    $periodStart->toDateString(),
+                    $periodEnd->toDateString(),
+                ])
+                ->when($filterByAllocation, fn($q) => $q->where('fund_allocation_id', $posDanaId))
                 ->sum('amount');
 
-            // Default mock fallbacks if database has sparse months so chart looks beautiful matching Figma
-            if ($mIncome == 0 && $mExpense == 0) {
-                $mockIncomes = [4 => 60000000, 5 => 75000000, 6 => 70000000, 7 => 90000000, 8 => 85000000, 9 => 95000000];
-                $mockExpenses = [4 => 45000000, 5 => 55000000, 6 => 52000000, 7 => 65000000, 8 => 60000000, 9 => 42365000];
-                $mIncome = $mockIncomes[$m] ?? 0;
-                $mExpense = $mockExpenses[$m] ?? 0;
-            }
-
             $monthlyTrend[] = [
-                'label' => $months[$idx],
+                'label' => $monthCursor->copy()->locale('id')->translatedFormat('M Y'),
                 'income' => $mIncome,
                 'expense' => $mExpense,
                 'income_in_millions' => round($mIncome / 1000000, 1),
                 'expense_in_millions' => round($mExpense / 1000000, 1),
             ];
+
+            $monthCursor->addMonth();
         }
 
         return view('financial_reports.index', compact(
