@@ -52,7 +52,7 @@
             </div>
             <div class="mt-4">
                 <h3 class="text-xl font-bold text-lspgray-text">Rp {{ number_format($ytdIncome, 0, ',', '.') }}</h3>
-                <p class="text-[11px] text-lspgray-muted mt-1">Jan-Sep {{ $year }}</p>
+                <p class="text-[11px] text-lspgray-muted mt-1">Jan-{{ $monthName }} {{ $year }}</p>
             </div>
         </div>
 
@@ -174,7 +174,7 @@
                         Sehat
                     </span>
                 </div>
-                <p class="text-xs text-lspgray-muted">Realisasi September {{ $year }}</p>
+                <p class="text-xs text-lspgray-muted">Realisasi {{ $monthName }} {{ $year }}</p>
 
                 <div class="mt-4">
                     <div class="flex items-end justify-between">

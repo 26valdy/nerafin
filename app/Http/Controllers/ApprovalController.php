@@ -16,8 +16,7 @@ class ApprovalController extends Controller
 {
     public function index(Request $request): View
     {
-        $currentMonth = 9; // September per UI context, or current month
-        $year = 2026;
+        $currentDate = now();
 
         $query = Transaction::with(['category', 'fundAllocation', 'creator', 'assessor', 'assessorSaving'])
             ->where('status', 'pending');
@@ -46,8 +45,8 @@ class ApprovalController extends Controller
         $pendingCount = Transaction::where('status', 'pending')->count();
         $pendingTotalAmount = (float) Transaction::where('status', 'pending')->sum('amount');
         $approvedThisMonthCount = Transaction::where('status', 'approved')
-            ->whereYear('transaction_date', $year)
-            ->whereMonth('transaction_date', $currentMonth)
+            ->whereYear('approved_at', $currentDate->year)
+            ->whereMonth('approved_at', $currentDate->month)
             ->count();
 
         return view('approvals.index', compact(

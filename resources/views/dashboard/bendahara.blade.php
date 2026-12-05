@@ -52,7 +52,7 @@
             </div>
             <div class="mt-4">
                 <h3 class="text-xl font-bold text-lspgray-text">Rp {{ number_format($monthIncome, 0, ',', '.') }}</h3>
-                <p class="text-[11px] text-lspgreen mt-1 font-medium">+12,4% dari bulan lalu</p>
+                <p class="text-[11px] text-lspgreen mt-1 font-medium">Realisasi {{ $monthName }} {{ $year }}</p>
             </div>
         </div>
 
@@ -158,7 +158,7 @@
 
         <!-- Right Side Cards (4 Cols) -->
         <div class="lg:col-span-4 space-y-6">
-            <!-- Alokasi dana 2026 -->
+            <!-- Alokasi dana tahun berjalan -->
             <div class="bg-white rounded-2xl border border-lspgray-border p-6 shadow-xs">
                 <h2 class="text-sm font-bold text-lspgray-text">Alokasi dana {{ $year }}</h2>
                 <p class="text-xs text-lspgray-muted mt-0.5">Realisasi transaksi Approved</p>

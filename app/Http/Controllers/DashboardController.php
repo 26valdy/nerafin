@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\FundAllocation;
 use App\Models\OpeningBalance;
 use App\Models\Transaction;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -13,8 +12,11 @@ class DashboardController extends Controller
 {
     public function index(Request $request): View
     {
-        $year = 2026;
-        $currentMonth = 9; // Default to September 2026 per mockup context, or current month
+        $currentDate = now();
+        $year = $currentDate->year;
+        $currentMonth = $currentDate->month;
+        $monthName = $currentDate->copy()->locale('id')->translatedFormat('F');
+        $today = $currentDate->toDateString();
 
         // Opening Balance
         $openingBalance = OpeningBalance::where('year', $year)->first();
@@ -23,25 +25,31 @@ class DashboardController extends Controller
         // Approved Transactions totals
         $totalApprovedIncome = (float) Transaction::where('status', 'approved')
             ->where('type', 'Penerimaan')
+            ->whereYear('transaction_date', $year)
+            ->whereDate('transaction_date', '<=', $today)
             ->sum('amount');
 
         $totalApprovedExpense = (float) Transaction::where('status', 'approved')
             ->where('type', 'Pengeluaran')
+            ->whereYear('transaction_date', $year)
+            ->whereDate('transaction_date', '<=', $today)
             ->sum('amount');
 
         $currentBalance = $initialAmount + $totalApprovedIncome - $totalApprovedExpense;
 
-        // Current Month (September 2026 in mockup)
+        // Current month
         $monthIncome = (float) Transaction::where('status', 'approved')
             ->where('type', 'Penerimaan')
             ->whereYear('transaction_date', $year)
             ->whereMonth('transaction_date', $currentMonth)
+            ->whereDate('transaction_date', '<=', $today)
             ->sum('amount');
 
         $monthExpense = (float) Transaction::where('status', 'approved')
             ->where('type', 'Pengeluaran')
             ->whereYear('transaction_date', $year)
             ->whereMonth('transaction_date', $currentMonth)
+            ->whereDate('transaction_date', '<=', $today)
             ->sum('amount');
 
         // Pending Transactions
@@ -56,7 +64,7 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
-        // Fund Allocations for 2026
+        // Fund Allocations for the current year
         $allocations = FundAllocation::where('year', $year)->get();
 
         return view('dashboard.bendahara', compact(
@@ -67,14 +75,17 @@ class DashboardController extends Controller
             'pendingTotalAmount',
             'recentTransactions',
             'allocations',
-            'year'
+            'year',
+            'monthName'
         ));
     }
 
     public function ketuaIndex(Request $request): View
     {
-        $year = 2026;
-        $currentMonth = 9;
+        $currentDate = now();
+        $year = $currentDate->year;
+        $today = $currentDate->toDateString();
+        $monthName = $currentDate->copy()->locale('id')->translatedFormat('F');
 
         // Opening Balance
         $openingBalance = OpeningBalance::where('year', $year)->first();
@@ -84,11 +95,13 @@ class DashboardController extends Controller
         $ytdIncome = (float) Transaction::where('status', 'approved')
             ->where('type', 'Penerimaan')
             ->whereYear('transaction_date', $year)
+            ->whereDate('transaction_date', '<=', $today)
             ->sum('amount');
 
         $ytdExpense = (float) Transaction::where('status', 'approved')
             ->where('type', 'Pengeluaran')
             ->whereYear('transaction_date', $year)
+            ->whereDate('transaction_date', '<=', $today)
             ->sum('amount');
 
         $currentBalance = $initialAmount + $ytdIncome - $ytdExpense;
@@ -126,7 +139,8 @@ class DashboardController extends Controller
             'pendingTransactions',
             'expenseRatio',
             'recentDecisions',
-            'year'
+            'year',
+            'monthName'
         ));
     }
 }
