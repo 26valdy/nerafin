@@ -8,6 +8,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ApprovalController extends Controller
@@ -88,22 +90,46 @@ class ApprovalController extends Controller
 
     public function approve(Transaction $transaction): RedirectResponse
     {
-        if ($transaction->status !== 'pending') {
-            return back()->with('error', 'Transaksi ini sudah diproses sebelumnya.');
-        }
+        $approved = DB::transaction(function () use ($transaction): bool {
+            $lockedTransaction = Transaction::query()
+                ->lockForUpdate()
+                ->findOrFail($transaction->id);
 
-        $transaction->update([
-            'status' => 'approved',
-            'approved_by' => Auth::id() ?? 2,
-            'approved_at' => now(),
-        ]);
-
-        // If transaction used assessor saving, increment used_amount in saving record
-        if ($transaction->assessor_saving_id && $transaction->saving_used_amount > 0) {
-            $saving = AssessorSaving::find($transaction->assessor_saving_id);
-            if ($saving) {
-                $saving->increment('used_amount', $transaction->saving_used_amount);
+            if ($lockedTransaction->status !== 'pending') {
+                return false;
             }
+
+            if ((float) $lockedTransaction->saving_used_amount > 0) {
+                $saving = $lockedTransaction->assessor_saving_id
+                    ? AssessorSaving::query()
+                        ->lockForUpdate()
+                        ->find($lockedTransaction->assessor_saving_id)
+                    : null;
+
+                if (
+                    !$saving
+                    || (float) $saving->ending_balance
+                        < (float) $lockedTransaction->saving_used_amount
+                ) {
+                    throw ValidationException::withMessages([
+                        'transaction' => 'Saldo tabungan asesor tidak mencukupi untuk menyetujui transaksi ini.',
+                    ]);
+                }
+
+                $saving->increment('used_amount', $lockedTransaction->saving_used_amount);
+            }
+
+            $lockedTransaction->update([
+                'status' => 'approved',
+                'approved_by' => Auth::id(),
+                'approved_at' => now(),
+            ]);
+
+            return true;
+        });
+
+        if (!$approved) {
+            return back()->with('error', 'Transaksi ini sudah diproses sebelumnya.');
         }
 
         return redirect()->route('approvals.index')
@@ -112,16 +138,28 @@ class ApprovalController extends Controller
 
     public function reject(Request $request, Transaction $transaction): RedirectResponse
     {
-        if ($transaction->status !== 'pending') {
+        $rejected = DB::transaction(function () use ($request, $transaction): bool {
+            $lockedTransaction = Transaction::query()
+                ->lockForUpdate()
+                ->findOrFail($transaction->id);
+
+            if ($lockedTransaction->status !== 'pending') {
+                return false;
+            }
+
+            $lockedTransaction->update([
+                'status' => 'rejected',
+                'rejection_note' => $request->input('rejection_note', 'Data tidak sesuai atau bukti pendukung belum lengkap.'),
+                'approved_by' => Auth::id(),
+                'approved_at' => now(),
+            ]);
+
+            return true;
+        });
+
+        if (!$rejected) {
             return back()->with('error', 'Transaksi ini sudah diproses sebelumnya.');
         }
-
-        $transaction->update([
-            'status' => 'rejected',
-            'rejection_note' => $request->input('rejection_note', 'Data tidak sesuai atau bukti pendukung belum lengkap.'),
-            'approved_by' => Auth::id() ?? 2,
-            'approved_at' => now(),
-        ]);
 
         return redirect()->route('approvals.index')
             ->with('success', "Transaksi {$transaction->transaction_code} telah ditolak (Rejected).");

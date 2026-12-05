@@ -204,6 +204,31 @@ class FinanceSystemTest extends TestCase
         $this->assertEquals($initialUsed + 500000, $this->saving->fresh()->used_amount);
     }
 
+    public function test_approval_is_rejected_if_assessor_saving_balance_has_changed(): void
+    {
+        $transaction = Transaction::create([
+            'transaction_code' => 'TRX-260925-003',
+            'transaction_date' => '2026-09-25',
+            'type' => 'Pengeluaran',
+            'description' => 'Penggunaan tabungan melebihi saldo terbaru',
+            'amount' => 1500000,
+            'category_id' => $this->categoryExpense->id,
+            'assessor_id' => $this->assessor->id,
+            'assessor_saving_id' => $this->saving->id,
+            'saving_used_amount' => 1000000,
+            'status' => 'pending',
+            'created_by' => $this->bendahara->id,
+        ]);
+        $this->saving->update(['used_amount' => 4500000]);
+
+        $response = $this->actingAs($this->ketua)
+            ->post("/approvals/{$transaction->id}/approve");
+
+        $response->assertSessionHasErrors('transaction');
+        $this->assertEquals('pending', $transaction->fresh()->status);
+        $this->assertEquals(4500000, (float) $this->saving->fresh()->used_amount);
+    }
+
     public function test_ketua_can_reject_transaction(): void
     {
         $transaction = Transaction::create([
