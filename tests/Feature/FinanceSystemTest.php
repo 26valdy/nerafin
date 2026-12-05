@@ -226,6 +226,48 @@ class FinanceSystemTest extends TestCase
         $this->assertEquals('Nota pembelian belum dilampirkan.', $transaction->fresh()->rejection_note);
     }
 
+    public function test_financial_report_ending_balance_includes_transactions_before_selected_period(): void
+    {
+        Transaction::create([
+            'transaction_code' => 'TRX-260115-001',
+            'transaction_date' => '2026-01-15',
+            'type' => 'Penerimaan',
+            'description' => 'Penerimaan sebelum periode laporan',
+            'amount' => 2000000,
+            'category_id' => $this->categoryIncome->id,
+            'status' => 'approved',
+            'created_by' => $this->bendahara->id,
+        ]);
+
+        Transaction::create([
+            'transaction_code' => 'TRX-260910-001',
+            'transaction_date' => '2026-09-10',
+            'type' => 'Pengeluaran',
+            'description' => 'Pengeluaran dalam periode laporan',
+            'amount' => 1000000,
+            'category_id' => $this->categoryExpense->id,
+            'status' => 'approved',
+            'created_by' => $this->bendahara->id,
+        ]);
+
+        $response = $this->actingAs($this->bendahara)->get(
+            '/financial-reports?start_date=2026-09-01&end_date=2026-09-30'
+        );
+
+        $response->assertOk()
+            ->assertViewHas('endingBalance', 101000000.0);
+    }
+
+    public function test_financial_report_does_not_show_global_balance_for_single_allocation(): void
+    {
+        $response = $this->actingAs($this->bendahara)->get(
+            '/financial-reports?start_date=2026-01-01&end_date=2026-09-30&pos_dana=' . $this->allocation->id
+        );
+
+        $response->assertOk()
+            ->assertViewHas('endingBalance', null);
+    }
+
     public function test_exports_return_successful_csv_streams(): void
     {
         // 1. Assessors export

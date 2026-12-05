@@ -144,8 +144,12 @@
                 </div>
             </div>
             <div class="mt-4">
-                <h3 class="text-xl font-bold text-lspgray-text">Rp {{ number_format($endingBalance, 0, ',', '.') }}</h3>
-                <p class="text-[11px] text-lspgray-muted mt-1">Termasuk saldo awal</p>
+                <h3 class="text-xl font-bold text-lspgray-text">
+                    {{ $endingBalance !== null ? 'Rp ' . number_format($endingBalance, 0, ',', '.') : 'Tidak tersedia' }}
+                </h3>
+                <p class="text-[11px] text-lspgray-muted mt-1">
+                    {{ $endingBalance !== null ? 'Saldo sampai akhir periode, termasuk saldo awal tahun' : 'Saldo awal belum tersedia per pos dana' }}
+                </p>
             </div>
         </div>
     </div>
