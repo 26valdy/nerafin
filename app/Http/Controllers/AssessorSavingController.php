@@ -13,8 +13,18 @@ class AssessorSavingController extends Controller
 {
     public function index(Request $request): View
     {
-        $year = (int) $request->input('year', 2026);
+        $year = (int) $request->input('year', now()->year);
         $search = $request->input('search');
+        $yearOptions = AssessorSaving::query()
+            ->distinct()
+            ->orderByDesc('year')
+            ->pluck('year')
+            ->map(fn ($savingYear) => (int) $savingYear)
+            ->push(now()->year)
+            ->push($year)
+            ->unique()
+            ->sortDesc()
+            ->values();
 
         $query = Assessor::with(['savings' => function ($q) use ($year) {
             $q->where('year', $year);
@@ -43,6 +53,7 @@ class AssessorSavingController extends Controller
         return view('assessor_savings.index', compact(
             'assessors',
             'year',
+            'yearOptions',
             'search',
             'totalSaved',
             'totalUsed',
@@ -92,7 +103,7 @@ class AssessorSavingController extends Controller
 
     public function export(Request $request): StreamedResponse
     {
-        $year = (int) $request->input('year', 2026);
+        $year = (int) $request->input('year', now()->year);
         $fileName = "Rekap_Tabungan_Asesor_{$year}_" . date('Ymd_His') . '.csv';
 
         $assessors = Assessor::with(['savings' => function ($q) use ($year) {

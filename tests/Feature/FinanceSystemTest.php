@@ -128,6 +128,29 @@ class FinanceSystemTest extends TestCase
         $this->assertDatabaseHas('categories', ['name' => 'Pendapatan Seminar']);
     }
 
+    public function test_assessor_saving_page_defaults_to_current_year(): void
+    {
+        $response = $this->actingAs($this->bendahara)->get('/assessor-savings');
+
+        $response->assertOk()
+            ->assertViewHas('year', now()->year);
+    }
+
+    public function test_initial_assessor_saving_uses_current_year(): void
+    {
+        $response = $this->actingAs($this->bendahara)->post('/assessors', [
+            'name' => 'Asesor Tahun Berjalan',
+            'is_active' => 1,
+            'initial_saving' => 1000000,
+        ]);
+
+        $response->assertRedirect(route('assessors.index'));
+        $this->assertDatabaseHas('assessor_savings', [
+            'year' => now()->year,
+            'saved_amount' => 1000000,
+        ]);
+    }
+
     public function test_transaction_fails_if_category_type_mismatches(): void
     {
         $response = $this->actingAs($this->bendahara)->post('/transactions', [

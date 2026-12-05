@@ -30,8 +30,8 @@ class AssessorController extends Controller
         $totalAssessors = Assessor::count();
         $activeAssessors = Assessor::where('is_active', true)->count();
 
-        // Total tabungan across all assessors for 2026
-        $year = 2026;
+        // Total savings for the current year
+        $year = now()->year;
         $totalSavings = AssessorSaving::where('year', $year)
             ->selectRaw('SUM(saved_amount - used_amount) as total')
             ->value('total') ?? 0;
@@ -69,7 +69,7 @@ class AssessorController extends Controller
         if (!empty($validated['initial_saving']) && $validated['initial_saving'] > 0) {
             AssessorSaving::create([
                 'assessor_id' => $assessor->id,
-                'year' => 2026,
+                'year' => now()->year,
                 'saved_amount' => $validated['initial_saving'],
                 'used_amount' => 0,
             ]);
