@@ -107,8 +107,9 @@
             <form method="GET" action="{{ route('assessor-savings.index') }}" class="flex items-center gap-3">
                 <div class="px-3 py-1.5 bg-white border border-lspgray-border rounded-xl text-xs font-semibold text-lspgray-text flex items-center gap-1.5">
                     <select name="year" onchange="this.form.submit()" class="bg-transparent focus:outline-none cursor-pointer">
-                        <option value="2026" {{ $year == 2026 ? 'selected' : '' }}>2026</option>
-                        <option value="2025" {{ $year == 2025 ? 'selected' : '' }}>2025</option>
+                        @foreach($yearOptions as $yearOption)
+                            <option value="{{ $yearOption }}" {{ $year == $yearOption ? 'selected' : '' }}>{{ $yearOption }}</option>
+                        @endforeach
                     </select>
                 </div>
 
