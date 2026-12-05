@@ -15,8 +15,7 @@ class FinancialReportController extends Controller
 {
     public function index(Request $request): View
     {
-        $startDate = $request->input('start_date', '2026-01-01');
-        $endDate = $request->input('end_date', '2026-09-29');
+        ['start_date' => $startDate, 'end_date' => $endDate] = $this->validatedPeriod($request);
         $posDanaId = $request->input('pos_dana');
 
         $allocations = FundAllocation::where('is_active', true)->orderBy('name')->get();
@@ -136,8 +135,7 @@ class FinancialReportController extends Controller
 
     public function exportExcel(Request $request): StreamedResponse
     {
-        $startDate = $request->input('start_date', '2026-01-01');
-        $endDate = $request->input('end_date', '2026-09-29');
+        ['start_date' => $startDate, 'end_date' => $endDate] = $this->validatedPeriod($request);
         $posDanaId = $request->input('pos_dana');
 
         $query = Transaction::with(['category', 'fundAllocation'])
@@ -206,8 +204,7 @@ class FinancialReportController extends Controller
 
     public function exportPdf(Request $request): View
     {
-        $startDate = $request->input('start_date', '2026-01-01');
-        $endDate = $request->input('end_date', '2026-09-29');
+        ['start_date' => $startDate, 'end_date' => $endDate] = $this->validatedPeriod($request);
         $posDanaId = $request->input('pos_dana');
 
         $query = Transaction::with(['category', 'fundAllocation'])
@@ -261,5 +258,19 @@ class FinancialReportController extends Controller
             'endingBalance',
             'categoriesBreakdown'
         ));
+    }
+
+    private function validatedPeriod(Request $request): array
+    {
+        return validator(
+            [
+                'start_date' => $request->input('start_date', now()->startOfYear()->toDateString()),
+                'end_date' => $request->input('end_date', now()->toDateString()),
+            ],
+            [
+                'start_date' => ['required', 'date'],
+                'end_date' => ['required', 'date', 'after_or_equal:start_date'],
+            ]
+        )->validate();
     }
 }
