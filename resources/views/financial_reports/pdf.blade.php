@@ -108,7 +108,7 @@
         </div>
         <div class="summary-card">
             <p>SALDO AKHIR</p>
-            <h3>Rp {{ number_format($endingBalance, 0, ',', '.') }}</h3>
+            <h3>{{ $endingBalance !== null ? 'Rp ' . number_format($endingBalance, 0, ',', '.') : 'Tidak tersedia per pos dana' }}</h3>
         </div>
     </div>
 

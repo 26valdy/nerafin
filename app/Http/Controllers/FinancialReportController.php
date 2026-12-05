@@ -40,9 +40,7 @@ class FinancialReportController extends Controller
         $surplus = $totalIncome - $totalExpense;
         $surplusPercentage = $totalIncome > 0 ? round(($surplus / $totalIncome) * 100, 1) : 0;
 
-        $openingBalance = OpeningBalance::where('year', 2026)->first();
-        $initialBalance = $openingBalance ? (float) $openingBalance->amount : 0;
-        $endingBalance = $initialBalance + $surplus;
+        $endingBalance = $this->calculateEndingBalance($endDate, $posDanaId);
 
         // 2. Rekap per Kategori
         $categoriesBreakdown = [];
@@ -221,9 +219,7 @@ class FinancialReportController extends Controller
         $totalExpense = (float) $transactions->where('type', 'Pengeluaran')->sum('amount');
         $surplus = $totalIncome - $totalExpense;
 
-        $openingBalance = OpeningBalance::where('year', 2026)->first();
-        $initialBalance = $openingBalance ? (float) $openingBalance->amount : 0;
-        $endingBalance = $initialBalance + $surplus;
+        $endingBalance = $this->calculateEndingBalance($endDate, $posDanaId);
 
         // Rekap per Kategori
         $categoriesBreakdown = [];
@@ -254,10 +250,33 @@ class FinancialReportController extends Controller
             'totalIncome',
             'totalExpense',
             'surplus',
-            'initialBalance',
             'endingBalance',
             'categoriesBreakdown'
         ));
+    }
+
+    private function calculateEndingBalance(string $endDate, ?string $posDanaId): ?float
+    {
+        if ($posDanaId !== null && $posDanaId !== '' && $posDanaId !== 'Semua') {
+            return null;
+        }
+
+        $balanceDate = Carbon::parse($endDate);
+        $year = $balanceDate->year;
+        $initialBalance = (float) (OpeningBalance::where('year', $year)->value('amount') ?? 0);
+
+        $yearToDateTransactions = Transaction::where('status', 'approved')
+            ->whereYear('transaction_date', $year)
+            ->whereDate('transaction_date', '<=', $balanceDate->toDateString());
+
+        $income = (float) (clone $yearToDateTransactions)
+            ->where('type', 'Penerimaan')
+            ->sum('amount');
+        $expense = (float) (clone $yearToDateTransactions)
+            ->where('type', 'Pengeluaran')
+            ->sum('amount');
+
+        return $initialBalance + $income - $expense;
     }
 
     private function validatedPeriod(Request $request): array
