@@ -251,6 +251,67 @@ class FinanceSystemTest extends TestCase
         $this->assertEquals('Nota pembelian belum dilampirkan.', $transaction->fresh()->rejection_note);
     }
 
+    public function test_dashboard_balance_uses_current_year_transactions_only(): void
+    {
+        $year = now()->year;
+        OpeningBalance::updateOrCreate(
+            ['year' => $year],
+            [
+                'date' => now()->startOfYear()->toDateString(),
+                'amount' => 100000000,
+                'description' => 'Saldo awal tahun berjalan',
+            ]
+        );
+
+        Transaction::create([
+            'transaction_code' => 'TRX-OLD-YEAR-001',
+            'transaction_date' => now()->subYear()->toDateString(),
+            'type' => 'Penerimaan',
+            'description' => 'Transaksi tahun sebelumnya',
+            'amount' => 1000000,
+            'category_id' => $this->categoryIncome->id,
+            'status' => 'approved',
+            'created_by' => $this->bendahara->id,
+        ]);
+
+        Transaction::create([
+            'transaction_code' => 'TRX-CURRENT-YEAR-001',
+            'transaction_date' => now()->startOfYear()->toDateString(),
+            'type' => 'Penerimaan',
+            'description' => 'Transaksi tahun berjalan',
+            'amount' => 2000000,
+            'category_id' => $this->categoryIncome->id,
+            'status' => 'approved',
+            'created_by' => $this->bendahara->id,
+        ]);
+
+        $response = $this->actingAs($this->bendahara)->get('/dashboard');
+
+        $response->assertOk()
+            ->assertViewHas('currentBalance', 102000000.0);
+    }
+
+    public function test_approval_monthly_count_uses_approval_date(): void
+    {
+        Transaction::create([
+            'transaction_code' => 'TRX-APPROVAL-DATE-001',
+            'transaction_date' => now()->toDateString(),
+            'type' => 'Pengeluaran',
+            'description' => 'Transaksi disetujui pada bulan sebelumnya',
+            'amount' => 1000000,
+            'category_id' => $this->categoryExpense->id,
+            'status' => 'approved',
+            'created_by' => $this->bendahara->id,
+            'approved_by' => $this->ketua->id,
+            'approved_at' => now()->startOfMonth()->subSecond(),
+        ]);
+
+        $response = $this->actingAs($this->ketua)->get('/approvals');
+
+        $response->assertOk()
+            ->assertViewHas('approvedThisMonthCount', 0);
+    }
+
     public function test_financial_report_ending_balance_includes_transactions_before_selected_period(): void
     {
         Transaction::create([
