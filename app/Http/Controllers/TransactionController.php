@@ -11,6 +11,7 @@ use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -160,6 +161,16 @@ class TransactionController extends Controller
     {
         $transaction->load(['category', 'fundAllocation', 'assessor', 'assessorSaving', 'creator', 'approver']);
         return view('transactions.show', compact('transaction'));
+    }
+
+    public function proof(Transaction $transaction): StreamedResponse
+    {
+        abort_unless($transaction->proof_document, 404);
+
+        $path = 'proofs/' . $transaction->proof_document;
+        abort_unless(Storage::disk('public')->exists($path), 404);
+
+        return Storage::disk('public')->download($path);
     }
 
     public function export(Request $request): StreamedResponse

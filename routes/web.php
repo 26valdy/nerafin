@@ -48,6 +48,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/financial-reports', [FinancialReportController::class, 'index'])->name('financial-reports.index');
     Route::get('/financial-reports/export-excel', [FinancialReportController::class, 'exportExcel'])->name('financial-reports.export-excel');
     Route::get('/financial-reports/export-pdf', [FinancialReportController::class, 'exportPdf'])->name('financial-reports.export-pdf');
+    Route::get('/transactions/{transaction}/proof', [TransactionController::class, 'proof'])
+        ->middleware('role:Bendahara,Ketua')
+        ->name('transactions.proof');
 
     /*
     |--------------------------------------------------------------------------
