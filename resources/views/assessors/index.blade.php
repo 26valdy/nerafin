@@ -120,8 +120,12 @@
                                 <div class="flex items-center justify-center gap-2">
                                     <button
                                         type="button"
-                                        onclick="openEditAssessorModal({{ $a->id }}, '{{ addslashes($a->code ?? '') }}', '{{ addslashes($a->name) }}', '{{ addslashes($a->no_registration ?? '') }}', '{{ addslashes($a->competency_field ?? '') }}', {{ $a->is_active ? 1 : 0 }})"
-                                        class="text-teal hover:underline font-semibold"
+                                        class="js-edit-assessor text-teal hover:underline font-semibold"
+                                        data-id="{{ $a->id }}"
+                                        data-name="{{ $a->name }}"
+                                        data-registration="{{ $a->no_registration }}"
+                                        data-field="{{ $a->competency_field }}"
+                                        data-is-active="{{ $a->is_active ? 1 : 0 }}"
                                     >
                                         Edit
                                     </button>
@@ -247,13 +251,19 @@
 
 @stack('scripts')
 <script>
-    function openEditAssessorModal(id, code, name, reg, field, isActive) {
+    document.querySelectorAll('.js-edit-assessor').forEach(function(button) {
+        button.addEventListener('click', function() {
+            openEditAssessorModal(this.dataset);
+        });
+    });
+
+    function openEditAssessorModal(data) {
         const form = document.getElementById('formEditAsesor');
-        form.action = '/assessors/' + id;
-        document.getElementById('edit_assessor_name').value = name;
-        document.getElementById('edit_assessor_reg').value = reg;
-        document.getElementById('edit_assessor_field').value = field;
-        document.getElementById('edit_assessor_status').value = isActive ? '1' : '0';
+        form.action = '/assessors/' + data.id;
+        document.getElementById('edit_assessor_name').value = data.name || '';
+        document.getElementById('edit_assessor_reg').value = data.registration || '';
+        document.getElementById('edit_assessor_field').value = data.field || '';
+        document.getElementById('edit_assessor_status').value = data.isActive === '1' ? '1' : '0';
         document.getElementById('modalEditAsesor').classList.remove('hidden');
     }
 </script>
