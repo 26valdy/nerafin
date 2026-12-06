@@ -191,7 +191,7 @@
                                     onclick="document.getElementById('modalCatatTabungan').classList.remove('hidden'); document.getElementById('saving_assessor_id').value = '{{ $a->id }}';"
                                     class="text-teal hover:underline font-semibold"
                                 >
-                                    Lihat
+                                    Catat
                                 </button>
                             </td>
                         </tr>
