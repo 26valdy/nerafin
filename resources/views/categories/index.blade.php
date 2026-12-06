@@ -142,8 +142,12 @@
                                 <div class="flex items-center justify-center gap-2">
                                     <button
                                         type="button"
-                                        onclick="openEditCategoryModal({{ $c->id }}, '{{ addslashes($c->code ?? '') }}', '{{ $c->type }}', '{{ addslashes($c->name) }}', '{{ addslashes($c->description ?? '') }}', {{ $c->is_active ? 1 : 0 }})"
-                                        class="text-teal hover:underline font-semibold"
+                                        class="js-edit-category text-teal hover:underline font-semibold"
+                                        data-id="{{ $c->id }}"
+                                        data-type="{{ $c->type }}"
+                                        data-name="{{ $c->name }}"
+                                        data-description="{{ $c->description }}"
+                                        data-is-active="{{ $c->is_active ? 1 : 0 }}"
                                     >
                                         Edit
                                     </button>
@@ -261,13 +265,19 @@
 
 @stack('scripts')
 <script>
-    function openEditCategoryModal(id, code, type, name, description, isActive) {
+    document.querySelectorAll('.js-edit-category').forEach(function(button) {
+        button.addEventListener('click', function() {
+            openEditCategoryModal(this.dataset);
+        });
+    });
+
+    function openEditCategoryModal(data) {
         const form = document.getElementById('formEditKategori');
-        form.action = '/categories/' + id;
-        document.getElementById('edit_type').value = type;
-        document.getElementById('edit_name').value = name;
-        document.getElementById('edit_description').value = description;
-        document.getElementById('edit_is_active').value = isActive ? '1' : '0';
+        form.action = '/categories/' + data.id;
+        document.getElementById('edit_type').value = data.type;
+        document.getElementById('edit_name').value = data.name || '';
+        document.getElementById('edit_description').value = data.description || '';
+        document.getElementById('edit_is_active').value = data.isActive === '1' ? '1' : '0';
         document.getElementById('modalEditKategori').classList.remove('hidden');
     }
 </script>
