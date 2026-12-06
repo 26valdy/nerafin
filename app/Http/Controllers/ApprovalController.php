@@ -61,6 +61,10 @@ class ApprovalController extends Controller
     {
         $transaction->load(['category', 'fundAllocation', 'creator', 'assessor', 'assessorSaving.assessor']);
 
+        if ($transaction->status !== 'pending') {
+            abort(404);
+        }
+
         if (request()->wantsJson() || request()->ajax()) {
             return response()->json([
                 'id' => $transaction->id,

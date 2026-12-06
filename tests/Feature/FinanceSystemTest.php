@@ -303,6 +303,27 @@ class FinanceSystemTest extends TestCase
         $response->assertOk();
     }
 
+    public function test_ketua_can_open_pending_approval_detail_page(): void
+    {
+        $transaction = Transaction::create([
+            'transaction_code' => 'TRX-APPROVAL-SHOW-001',
+            'transaction_date' => '2026-09-25',
+            'type' => 'Pengeluaran',
+            'description' => 'Transaksi untuk halaman detail',
+            'amount' => 750000,
+            'category_id' => $this->categoryExpense->id,
+            'status' => 'pending',
+            'created_by' => $this->bendahara->id,
+        ]);
+
+        $response = $this->actingAs($this->ketua)
+            ->get("/approvals/{$transaction->id}");
+
+        $response->assertOk()
+            ->assertViewIs('approvals.show')
+            ->assertSee('TRX-APPROVAL-SHOW-001');
+    }
+
     public function test_ketua_can_reject_transaction(): void
     {
         $transaction = Transaction::create([
