@@ -317,7 +317,7 @@
                     <a
                         href="{{ route('transactions.index') }}"
                         class="flex-1 py-2.5 px-4 bg-white border border-lspgray-border hover:bg-lspgray-bg text-lspgray-text rounded-xl text-xs font-semibold text-center transition-colors shadow-xs">
-                        Simpan Draft
+                        Kembali
                     </a>
                     <button
                         type="submit"

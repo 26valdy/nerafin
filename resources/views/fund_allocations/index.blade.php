@@ -197,8 +197,7 @@
                 </div>
 
                 <!-- Action Buttons -->
-                <div class="flex items-center justify-between pt-2">
-                    <a href="javascript:void(0)" class="text-xs text-lspgray-soft hover:underline">Lihat Riwayat</a>
+                <div class="flex items-center justify-end pt-2">
                     <button
                         type="submit"
                         class="inline-flex items-center gap-2 px-4 py-2 bg-teal hover:bg-teal-dark text-white rounded-xl text-xs font-semibold shadow-xs transition-colors"
