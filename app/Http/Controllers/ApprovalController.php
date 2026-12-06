@@ -80,6 +80,9 @@ class ApprovalController extends Controller
                 'saving_balance_formatted' => $transaction->assessorSaving ? 'Rp ' . number_format($transaction->assessorSaving->ending_balance, 0, ',', '.') : '-',
                 'description' => $transaction->description,
                 'proof_document' => $transaction->proof_document,
+                'proof_url' => $transaction->proof_document
+                    ? route('transactions.proof', $transaction)
+                    : null,
                 'status' => $transaction->status,
             ]);
         }

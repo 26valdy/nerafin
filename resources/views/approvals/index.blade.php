@@ -248,11 +248,11 @@
                 </div>
                 <!-- Document Pill -->
                 <div class="pt-1">
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-lspgray-bg border border-lspgray-border text-[11px] font-medium text-lspgray-soft">
+                    <span id="appr_doc_pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-lspgray-bg border border-lspgray-border text-[11px] font-medium text-lspgray-soft">
                         <svg class="w-3.5 h-3.5 text-lspgray-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path>
                         </svg>
-                        <span id="appr_doc_name">bukti-transaksi.pdf</span>
+                        <span id="appr_doc_name">Tidak ada lampiran</span>
                     </span>
                 </div>
             </div>
@@ -355,7 +355,13 @@
             document.getElementById('appr_saving_used').textContent = data.saving_used_formatted;
             document.getElementById('appr_saving_balance').textContent = data.saving_balance_formatted;
             document.getElementById('appr_allocation_remaining').textContent = data.fund_allocation_remaining;
-            document.getElementById('appr_doc_name').textContent = data.proof_document || 'bukti-honor-september.pdf';
+            const documentPill = document.getElementById('appr_doc_pill');
+            if (data.proof_url) {
+                documentPill.outerHTML = '<a id="appr_doc_pill" href="' + data.proof_url + '" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-lspgray-bg border border-lspgray-border text-[11px] font-medium text-teal hover:underline"><svg class="w-3.5 h-3.5 text-lspgray-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg><span id="appr_doc_name"></span></a>';
+                document.getElementById('appr_doc_name').textContent = data.proof_document;
+            } else {
+                documentPill.outerHTML = '<span id="appr_doc_pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-lspgray-bg border border-lspgray-border text-[11px] font-medium text-lspgray-soft"><svg class="w-3.5 h-3.5 text-lspgray-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg><span id="appr_doc_name">Tidak ada lampiran</span></span>';
+            }
             document.getElementById('appr_desc').textContent = data.description;
 
             document.getElementById('form_modal_approve').action = '/approvals/' + id + '/approve';

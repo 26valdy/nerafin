@@ -11,6 +11,7 @@ use App\Models\Transaction;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class FinanceSystemTest extends TestCase
@@ -277,6 +278,29 @@ class FinanceSystemTest extends TestCase
         $response->assertSessionHasErrors('transaction');
         $this->assertEquals('pending', $transaction->fresh()->status);
         $this->assertEquals(4500000, (float) $this->saving->fresh()->used_amount);
+    }
+
+    public function test_authorized_users_can_download_transaction_proof(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('proofs/nota-uji.pdf', 'nota');
+
+        $transaction = Transaction::create([
+            'transaction_code' => 'TRX-PROOF-001',
+            'transaction_date' => '2026-09-25',
+            'type' => 'Pengeluaran',
+            'description' => 'Transaksi dengan bukti',
+            'amount' => 750000,
+            'category_id' => $this->categoryExpense->id,
+            'proof_document' => 'nota-uji.pdf',
+            'status' => 'pending',
+            'created_by' => $this->bendahara->id,
+        ]);
+
+        $response = $this->actingAs($this->ketua)
+            ->get("/transactions/{$transaction->id}/proof");
+
+        $response->assertOk();
     }
 
     public function test_ketua_can_reject_transaction(): void

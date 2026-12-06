@@ -72,7 +72,13 @@
             </div>
             <div>
                 <span class="text-lspgray-muted text-[11px]">Dokumen Bukti</span>
-                <p class="font-semibold text-teal mt-0.5">{{ $transaction->proof_document ?? 'Tidak ada lampiran' }}</p>
+                @if($transaction->proof_document)
+                    <a href="{{ route('transactions.proof', $transaction) }}" class="font-semibold text-teal mt-0.5 hover:underline">
+                        {{ $transaction->proof_document }}
+                    </a>
+                @else
+                    <p class="font-semibold text-teal mt-0.5">Tidak ada lampiran</p>
+                @endif
             </div>
         </div>
 
