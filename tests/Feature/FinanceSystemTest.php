@@ -165,6 +165,60 @@ class FinanceSystemTest extends TestCase
         $response->assertSessionHasErrors('category_id');
     }
 
+    public function test_transaction_fails_for_inactive_fund_allocation(): void
+    {
+        $this->allocation->update(['is_active' => false]);
+
+        $response = $this->actingAs($this->bendahara)->post('/transactions', [
+            'transaction_date' => '2026-09-25',
+            'type' => 'Pengeluaran',
+            'category_id' => $this->categoryExpense->id,
+            'fund_allocation_id' => $this->allocation->id,
+            'description' => 'Transaksi memakai pos dana nonaktif',
+            'amount' => 1000000,
+        ]);
+
+        $response->assertSessionHasErrors('fund_allocation_id');
+    }
+
+    public function test_transaction_fails_when_fund_allocation_year_does_not_match(): void
+    {
+        $previousAllocation = FundAllocation::create([
+            'code' => 'AL-2025-001',
+            'year' => 2025,
+            'name' => 'Alokasi tahun sebelumnya',
+            'budget_amount' => 50000000,
+            'is_active' => true,
+        ]);
+
+        $response = $this->actingAs($this->bendahara)->post('/transactions', [
+            'transaction_date' => '2026-09-25',
+            'type' => 'Pengeluaran',
+            'category_id' => $this->categoryExpense->id,
+            'fund_allocation_id' => $previousAllocation->id,
+            'description' => 'Pos dana lintas tahun',
+            'amount' => 1000000,
+        ]);
+
+        $response->assertSessionHasErrors('fund_allocation_id');
+    }
+
+    public function test_transaction_fails_for_inactive_assessor(): void
+    {
+        $this->assessor->update(['is_active' => false]);
+
+        $response = $this->actingAs($this->bendahara)->post('/transactions', [
+            'transaction_date' => '2026-09-25',
+            'type' => 'Pengeluaran',
+            'category_id' => $this->categoryExpense->id,
+            'assessor_id' => $this->assessor->id,
+            'description' => 'Transaksi memakai asesor nonaktif',
+            'amount' => 1000000,
+        ]);
+
+        $response->assertSessionHasErrors('assessor_id');
+    }
+
     public function test_transaction_fails_if_assessor_saving_usage_exceeds_balance(): void
     {
         // Available balance is 5,000,000 - 1,000,000 = 4,000,000
