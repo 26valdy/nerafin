@@ -12,6 +12,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -74,11 +75,20 @@ class TransactionController extends Controller
         $rules = [
             'transaction_date' => ['required', 'date'],
             'type' => ['required', 'in:Penerimaan,Pengeluaran'],
-            'category_id' => ['required', 'exists:categories,id'],
+            'category_id' => [
+                'required',
+                Rule::exists('categories', 'id')->where(fn ($query) => $query->where('is_active', true)),
+            ],
             'description' => ['required', 'string'],
             'amount' => ['required', 'numeric', 'min:1'],
-            'fund_allocation_id' => ['nullable', 'exists:fund_allocations,id'],
-            'assessor_id' => ['nullable', 'exists:assessors,id'],
+            'fund_allocation_id' => [
+                'nullable',
+                Rule::exists('fund_allocations', 'id')->where(fn ($query) => $query->where('is_active', true)),
+            ],
+            'assessor_id' => [
+                'nullable',
+                Rule::exists('assessors', 'id')->where(fn ($query) => $query->where('is_active', true)),
+            ],
             'saving_used_amount' => ['nullable', 'numeric', 'min:0'],
             'proof_file' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
         ];
@@ -106,6 +116,32 @@ class TransactionController extends Controller
             ])->withInput();
         }
 
+        $transactionYear = Carbon::parse($validated['transaction_date'])->year;
+
+        if (!empty($validated['fund_allocation_id'])) {
+            $fundAllocation = FundAllocation::find($validated['fund_allocation_id']);
+            if (!$fundAllocation || !$fundAllocation->is_active) {
+                return back()->withErrors([
+                    'fund_allocation_id' => 'Pos dana yang dipilih tidak aktif atau tidak valid.',
+                ])->withInput();
+            }
+
+            if ((int) $fundAllocation->year !== $transactionYear) {
+                return back()->withErrors([
+                    'fund_allocation_id' => "Pos dana {$fundAllocation->name} tidak berlaku untuk tahun {$transactionYear}.",
+                ])->withInput();
+            }
+        }
+
+        if (!empty($validated['assessor_id'])) {
+            $assessor = Assessor::find($validated['assessor_id']);
+            if (!$assessor || !$assessor->is_active) {
+                return back()->withErrors([
+                    'assessor_id' => 'Asesor yang dipilih tidak aktif atau tidak valid.',
+                ])->withInput();
+            }
+        }
+
         // Custom validation 2: If saving usage is specified, validate against assessor saving balance
         $savingUsed = (float) ($validated['saving_used_amount'] ?? 0);
         $assessorSavingId = null;
@@ -115,9 +151,8 @@ class TransactionController extends Controller
                 return back()->withErrors(['assessor_id' => 'Asesor harus dipilih jika menggunakan tabungan asesor.'])->withInput();
             }
 
-            $savingYear = Carbon::parse($validated['transaction_date'])->year;
             $assessor = Assessor::with('savings')->find($validated['assessor_id']);
-            $saving = $assessor ? $assessor->savings()->where('year', $savingYear)->first() : null;
+            $saving = $assessor ? $assessor->savings()->where('year', $transactionYear)->first() : null;
             $available = $saving ? (float) $saving->ending_balance : 0.0;
 
             if ($savingUsed > $available) {
