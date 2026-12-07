@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard Bendahara - Keuangan LSP')
+@section('title', 'Dashboard Bendahara - NERAFIN')
 
 @section('content')
 <div class="space-y-6">

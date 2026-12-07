@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Tambah Kategori - Keuangan LSP</title>
+    <title>Tambah Kategori - NERAFIN</title>
 
     <style>
         * {
@@ -304,7 +304,7 @@
             </div>
 
             <div>
-                <div class="brand-title">Keuangan LSP</div>
+                <div class="brand-title">NERAFIN</div>
                 <div class="brand-subtitle">Administrasi Terpadu</div>
             </div>
 
@@ -332,7 +332,7 @@
 
             <div>
                 <span class="company">
-                    LSP Kompetensi Nusantara
+                    NERAFIN
                 </span>
 
                 <span class="year">

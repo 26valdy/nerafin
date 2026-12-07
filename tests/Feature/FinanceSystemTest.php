@@ -235,6 +235,64 @@ class FinanceSystemTest extends TestCase
         $response->assertSessionHasErrors('saving_used_amount');
     }
 
+    public function test_transaction_fails_if_assessor_saving_usage_exceeds_transaction_amount(): void
+    {
+        $response = $this->actingAs($this->bendahara)->post('/transactions', [
+            'transaction_date' => '2026-09-25',
+            'type' => 'Pengeluaran',
+            'category_id' => $this->categoryExpense->id,
+            'description' => 'Penggunaan tabungan melebihi nilai transaksi',
+            'amount' => 300000,
+            'assessor_id' => $this->assessor->id,
+            'saving_used_amount' => 500000,
+        ]);
+
+        $response->assertSessionHasErrors('saving_used_amount');
+    }
+
+    public function test_assessor_saving_cannot_be_used_for_income_transaction(): void
+    {
+        $response = $this->actingAs($this->bendahara)->post('/transactions', [
+            'transaction_date' => '2026-09-25',
+            'type' => 'Penerimaan',
+            'category_id' => $this->categoryIncome->id,
+            'description' => 'Penerimaan dengan penggunaan tabungan',
+            'amount' => 1000000,
+            'assessor_id' => $this->assessor->id,
+            'saving_used_amount' => 500000,
+        ]);
+
+        $response->assertSessionHasErrors('saving_used_amount');
+    }
+
+    public function test_category_type_cannot_change_after_transaction_exists(): void
+    {
+        Transaction::create([
+            'transaction_code' => 'TRX-CATEGORY-TYPE-001',
+            'transaction_date' => '2026-09-25',
+            'type' => 'Pengeluaran',
+            'description' => 'Transaksi kategori lama',
+            'amount' => 500000,
+            'category_id' => $this->categoryExpense->id,
+            'status' => 'pending',
+            'created_by' => $this->bendahara->id,
+        ]);
+
+        $response = $this->actingAs($this->bendahara)->put(
+            "/categories/{$this->categoryExpense->id}",
+            [
+                'code' => $this->categoryExpense->code,
+                'type' => 'Penerimaan',
+                'name' => $this->categoryExpense->name,
+                'description' => null,
+                'is_active' => 1,
+            ]
+        );
+
+        $response->assertSessionHasErrors('type');
+        $this->assertEquals('Pengeluaran', $this->categoryExpense->fresh()->type);
+    }
+
     public function test_bendahara_can_submit_valid_transaction_as_pending(): void
     {
         $response = $this->actingAs($this->bendahara)->post('/transactions', [

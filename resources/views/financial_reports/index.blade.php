@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Laporan Keuangan - Keuangan LSP')
+@section('title', 'Laporan Keuangan - NERAFIN')
 
 @section('content')
 @php

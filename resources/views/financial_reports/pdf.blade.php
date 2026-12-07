@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Laporan Keuangan LSP - {{ $startDate }} s.d. {{ $endDate }}</title>
+    <title>Laporan Keuangan NERAFIN - {{ $startDate }} s.d. {{ $endDate }}</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -87,7 +87,7 @@
     </div>
 
     <div class="header">
-        <h1>LEMBAGA SERTIFIKASI PROFESI (LSP) KOMPETENSI NUSANTARA</h1>
+        <h1>NERAFIN</h1>
         <p>LAPORAN KEUANGAN & REALISASI ANGGARAN</p>
         <p>Periode: {{ \Carbon\Carbon::parse($startDate)->format('d F Y') }} s.d. {{ \Carbon\Carbon::parse($endDate)->format('d F Y') }}</p>
     </div>

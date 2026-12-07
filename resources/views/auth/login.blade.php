@@ -1,6 +1,6 @@
 @extends('layouts.guest')
 
-@section('title', 'Login - Keuangan LSP')
+@section('title', 'Login - NERAFIN')
 
 @section('content')
 <div class="min-h-screen grid grid-cols-1 lg:grid-cols-12">
@@ -14,8 +14,8 @@
                 </svg>
             </div>
             <div>
-                <h1 class="text-base font-semibold leading-tight tracking-wide">Keuangan LSP</h1>
-                <p class="text-xs text-[#94a7bf] mt-0.5">Sistem Pengelolaan Keuangan</p>
+                <h1 class="text-base font-semibold leading-tight tracking-wide">NERAFIN</h1>
+                <p class="text-xs text-[#94a7bf] mt-0.5">Sistem Pengelolaan Keuangan NERAFIN</p>
             </div>
         </div>
 
@@ -63,7 +63,7 @@
 
         <!-- Footer -->
         <div class="text-xs text-[#8d9bb0]">
-            &copy; 2026 LSP Kompetensi Nusantara
+            &copy; 2026 NERAFIN
         </div>
     </div>
 
@@ -72,7 +72,7 @@
         <div class="w-full max-w-md bg-white rounded-2xl border border-lspgray-border p-8 lg:p-10 shadow-sm">
             <h2 class="text-2xl font-bold text-lspgray-text">Selamat datang</h2>
             <p class="text-xs text-lspgray-soft mt-1.5 leading-relaxed">
-                Masuk menggunakan akun resmi untuk mengakses Sistem Pengelolaan Keuangan LSP.
+                Masuk menggunakan akun resmi untuk mengakses Sistem Pengelolaan Keuangan NERAFIN.
             </p>
 
             <!-- Error Banner -->

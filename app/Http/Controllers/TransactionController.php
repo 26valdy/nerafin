@@ -147,6 +147,18 @@ class TransactionController extends Controller
         $assessorSavingId = null;
 
         if ($savingUsed > 0) {
+            if ($validated['type'] !== 'Pengeluaran') {
+                return back()->withErrors([
+                    'saving_used_amount' => 'Tabungan asesor hanya dapat digunakan untuk transaksi pengeluaran.',
+                ])->withInput();
+            }
+
+            if ($savingUsed > (float) $validated['amount']) {
+                return back()->withErrors([
+                    'saving_used_amount' => 'Jumlah penggunaan tabungan tidak boleh melebihi jumlah transaksi.',
+                ])->withInput();
+            }
+
             if (empty($validated['assessor_id'])) {
                 return back()->withErrors(['assessor_id' => 'Asesor harus dipilih jika menggunakan tabungan asesor.'])->withInput();
             }

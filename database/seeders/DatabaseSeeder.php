@@ -22,7 +22,7 @@ class DatabaseSeeder extends Seeder
         |--------------------------------------------------------------------------
         */
         $bendahara = User::updateOrCreate(
-            ['email' => 'bendahara@lsp-nusantara.id'],
+            ['email' => 'bendahara@nerafin.id'],
             [
                 'name' => 'Dewi Sartika',
                 'password' => Hash::make('Bendahara123'),
@@ -30,9 +30,9 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // Also alias dewi@lsp-nusantara.id if needed
+        // Also alias dewi@nerafin.id if needed
         User::updateOrCreate(
-            ['email' => 'dewi@lsp-nusantara.id'],
+            ['email' => 'dewi@nerafin.id'],
             [
                 'name' => 'Dewi Sartika',
                 'password' => Hash::make('Bendahara123'),
@@ -41,7 +41,7 @@ class DatabaseSeeder extends Seeder
         );
 
         $ketua = User::updateOrCreate(
-            ['email' => 'ketua@lsp-nusantara.id'],
+            ['email' => 'ketua@nerafin.id'],
             [
                 'name' => 'Ahmad Rizki',
                 'password' => Hash::make('Ketua12345'),

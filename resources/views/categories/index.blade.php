@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Data Master Kategori - Keuangan LSP')
+@section('title', 'Data Master Kategori - NERAFIN')
 
 @section('content')
 <div class="space-y-6">

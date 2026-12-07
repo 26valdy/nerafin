@@ -83,6 +83,12 @@ class FundAllocationController extends Controller
             'amount.min' => 'Jumlah saldo awal tidak boleh negatif.',
         ]);
 
+        if ((int) substr((string) $validated['date'], 0, 4) !== (int) $validated['year']) {
+            return back()->withErrors([
+                'date' => 'Tanggal saldo awal harus berada dalam tahun buku yang dipilih.',
+            ])->withInput();
+        }
+
         OpeningBalance::updateOrCreate(
             ['year' => $validated['year']],
             [

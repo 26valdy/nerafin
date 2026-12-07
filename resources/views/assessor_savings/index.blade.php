@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Tabungan Asesor - Keuangan LSP')
+@section('title', 'Tabungan Asesor - NERAFIN')
 
 @section('content')
 <div class="space-y-6">

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Beranda - Keuangan LSP')
+@section('title', 'Beranda - NERAFIN')
 
 @section('content')
 <script>

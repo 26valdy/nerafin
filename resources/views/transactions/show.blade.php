@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Detail Transaksi ' . $transaction->transaction_code . ' - Keuangan LSP')
+@section('title', 'Detail Transaksi ' . $transaction->transaction_code . ' - NERAFIN')
 
 @section('content')
 <div class="max-w-2xl mx-auto space-y-6">

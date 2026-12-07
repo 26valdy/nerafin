@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Keuangan LSP - NERAFIN')</title>
+    <title>@yield('title', 'NERAFIN')</title>
 
     <!-- Google Fonts Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -77,7 +77,7 @@
                         </svg>
                     </div>
                     <div>
-                        <h1 class="text-base font-semibold leading-tight tracking-wide">Keuangan LSP</h1>
+                        <h1 class="text-base font-semibold leading-tight tracking-wide">NERAFIN</h1>
                         <p class="text-xs text-[#91a0b5] mt-0.5">Administrasi Terpadu</p>
                     </div>
                 </div>
@@ -209,7 +209,7 @@
                     <svg class="w-5 h-5 text-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
                     </svg>
-                    <span class="font-semibold text-sm text-lspgray-text">LSP Kompetensi Nusantara</span>
+                    <span class="font-semibold text-sm text-lspgray-text">NERAFIN</span>
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#e8f3ff] text-[#1366c8]">
                         <span class="w-1.5 h-1.5 rounded-full bg-[#1366c8]"></span>
                         Tahun Buku 2026

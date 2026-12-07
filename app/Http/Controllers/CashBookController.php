@@ -14,8 +14,13 @@ class CashBookController extends Controller
 {
     public function index(Request $request): View
     {
-        $year = (int) $request->input('year', 2026);
-        $month = (int) $request->input('month', 9); // default September
+        $validated = $request->validate([
+            'year' => ['nullable', 'integer', 'between:2000,2100'],
+            'month' => ['nullable', 'integer', 'between:1,12'],
+        ]);
+
+        $year = (int) ($validated['year'] ?? 2026);
+        $month = (int) ($validated['month'] ?? 9);
         $posDanaId = $request->input('pos_dana');
         $filterPosDana = $posDanaId !== null && $posDanaId !== '' && $posDanaId !== 'Semua';
 
@@ -119,8 +124,13 @@ class CashBookController extends Controller
 
     public function export(Request $request): StreamedResponse
     {
-        $year = (int) $request->input('year', 2026);
-        $month = (int) $request->input('month', 9);
+        $validated = $request->validate([
+            'year' => ['nullable', 'integer', 'between:2000,2100'],
+            'month' => ['nullable', 'integer', 'between:1,12'],
+        ]);
+
+        $year = (int) ($validated['year'] ?? 2026);
+        $month = (int) ($validated['month'] ?? 9);
         $posDanaId = $request->input('pos_dana');
         $filterPosDana = $posDanaId !== null && $posDanaId !== '' && $posDanaId !== 'Semua';
 

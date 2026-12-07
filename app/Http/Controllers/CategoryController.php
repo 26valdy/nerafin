@@ -77,6 +77,15 @@ class CategoryController extends Controller
             'is_active.required' => 'Status kategori wajib dipilih.',
         ]);
 
+        if (
+            $validated['type'] !== $category->type
+            && $category->transactions()->exists()
+        ) {
+            return back()->withErrors([
+                'type' => 'Jenis kategori tidak dapat diubah karena kategori sudah digunakan oleh transaksi.',
+            ])->withInput();
+        }
+
         $category->update($validated);
 
         return redirect()->route('categories.index')->with('success', 'Data kategori berhasil diperbarui.');
