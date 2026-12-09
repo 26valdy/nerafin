@@ -1,3 +1,4 @@
+{{-- Halaman Riwayat Transaksi (Bendahara): filter pencarian/status/periode, tabel paginasi, dan ekspor CSV --}}
 @extends('layouts.app')
 
 @section('title', 'Riwayat Transaksi - NERAFIN')

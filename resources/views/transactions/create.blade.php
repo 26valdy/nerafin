@@ -1,3 +1,4 @@
+{{-- Halaman Input Transaksi (Bendahara): form pengajuan penerimaan/pengeluaran, pemakaian tabungan asesor, dan unggah bukti --}}
 @extends('layouts.app')
 
 @section('title', 'Input Transaksi - NERAFIN')
@@ -335,6 +336,7 @@
 @endsection
 
 @stack('scripts')
+{{-- Skrip interaktif form: filter kategori sesuai jenis transaksi, hitung sisa tabungan asesor, dan preview file bukti --}}
 <script>
     function filterCategories() {
         const type = document.getElementById('input_type').value;

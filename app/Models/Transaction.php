@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+// Model transaksi keuangan utama yang mencakup penerimaan, pengeluaran, bukti, dan status persetujuan.
 class Transaction extends Model
 {
     use HasFactory;
@@ -39,6 +40,7 @@ class Transaction extends Model
         ];
     }
 
+    // Hook model: otomatis membuat kode transaksi unik (TRX-YYMMDD-XXX) saat data baru dibuat.
     protected static function booted(): void
     {
         static::creating(function (Transaction $transaction) {
@@ -52,6 +54,7 @@ class Transaction extends Model
         });
     }
 
+    // Relasi ke entitas pendukung (kategori, alokasi dana, asesor, tabungan, pembuat, dan penyetuju).
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
@@ -82,6 +85,7 @@ class Transaction extends Model
         return $this->belongsTo(User::class, 'approved_by');
     }
 
+    // Helper pengecekan status persetujuan transaksi.
     public function isApproved(): bool
     {
         return $this->status === 'approved';

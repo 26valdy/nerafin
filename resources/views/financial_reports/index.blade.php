@@ -1,8 +1,10 @@
+{{-- Halaman Laporan Keuangan: ringkasan surplus/defisit, grafik tren bulanan, rekap per kategori, serta ekspor CSV/PDF --}}
 @extends('layouts.app')
 
 @section('title', 'Laporan Keuangan - NERAFIN')
 
 @section('content')
+{{-- Hitung nilai puncak (dalam jutaan) untuk menentukan skala tinggi batang grafik tren bulanan --}}
 @php
 $maxMillions = collect($monthlyTrend ?? [])->reduce(function ($carry, $item) {
 $peak = max((float) ($item['income_in_millions'] ?? 0), (float) ($item['expense_in_millions'] ?? 0));

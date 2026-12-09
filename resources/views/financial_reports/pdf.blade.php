@@ -1,3 +1,4 @@
+{{-- Template cetak / PDF Laporan Keuangan: ringkasan eksekutif, rekap per kategori, dan daftar transaksi approved --}}
 <!DOCTYPE html>
 <html lang="id">
 <head>

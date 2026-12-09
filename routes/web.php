@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Guest Authentication Routes
+| Rute Tamu (Belum Login)
 |--------------------------------------------------------------------------
 */
 Route::middleware('guest')->group(function () {
@@ -25,13 +25,13 @@ Route::middleware('guest')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| Authenticated Routes
+| Rute Pengguna Terautentikasi
 |--------------------------------------------------------------------------
 */
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
-    // Root redirect based on role
+    // Arahkan halaman utama (/) ke dashboard sesuai role pengguna
     Route::get('/', function () {
         /** @var \App\Models\User $user */
         $user = Auth::user();
@@ -41,7 +41,7 @@ Route::middleware('auth')->group(function () {
         return redirect()->route('dashboard');
     })->name('home');
 
-    // Shared routes accessible by both Bendahara and Ketua
+    // Rute bersama yang dapat diakses oleh Bendahara maupun Ketua
     Route::get('/cash-book', [CashBookController::class, 'index'])->name('cash-book.index');
     Route::get('/cash-book/export', [CashBookController::class, 'export'])->name('cash-book.export');
 
@@ -54,7 +54,7 @@ Route::middleware('auth')->group(function () {
 
     /*
     |--------------------------------------------------------------------------
-    | Bendahara-only Routes
+    | Rute Khusus Bendahara
     |--------------------------------------------------------------------------
     */
     Route::middleware('role:Bendahara')->group(function () {
@@ -95,7 +95,7 @@ Route::middleware('auth')->group(function () {
 
     /*
     |--------------------------------------------------------------------------
-    | Ketua-only Routes
+    | Rute Khusus Ketua
     |--------------------------------------------------------------------------
     */
     Route::middleware('role:Ketua')->group(function () {

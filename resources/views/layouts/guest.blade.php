@@ -1,3 +1,4 @@
+{{-- Layout tamu (sebelum login), digunakan oleh halaman autentikasi --}}
 <!DOCTYPE html>
 <html lang="id">
 <head>

@@ -9,8 +9,10 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
+// Controller pengelolaan tabungan asesor per tahun buku (setoran, pemakaian, dan ekspor).
 class AssessorSavingController extends Controller
 {
+    // Menampilkan rekap tabungan asesor per tahun beserta opsi tahun dan ringkasan saldo.
     public function index(Request $request): View
     {
         $year = (int) $request->input('year', now()->year);
@@ -39,7 +41,7 @@ class AssessorSavingController extends Controller
 
         $assessors = $query->orderBy('id')->get();
 
-        // Cards summary for selected year
+        // Ringkasan total simpanan, pemakaian, dan saldo akhir pada tahun terpilih
         $totalSaved = (float) AssessorSaving::where('year', $year)->sum('saved_amount');
         $totalUsed = (float) AssessorSaving::where('year', $year)->sum('used_amount');
         $endingBalance = max(0, $totalSaved - $totalUsed);
@@ -47,7 +49,7 @@ class AssessorSavingController extends Controller
         $activeAssessorsCount = Assessor::where('is_active', true)->count();
         $totalAssessorsCount = Assessor::count();
 
-        // All active assessors for modal dropdown
+        // Daftar seluruh asesor aktif untuk pilihan dropdown pada modal input
         $allActiveAssessors = Assessor::where('is_active', true)->orderBy('name')->get();
 
         return view('assessor_savings.index', compact(
@@ -64,6 +66,7 @@ class AssessorSavingController extends Controller
         ));
     }
 
+    // Mencatat penambahan atau pemakaian tabungan asesor (dengan validasi saldo cukup).
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -101,6 +104,7 @@ class AssessorSavingController extends Controller
             ->with('success', $msg);
     }
 
+    // Mengekspor rekap tabungan asesor tahun terpilih ke file CSV.
     public function export(Request $request): StreamedResponse
     {
         $year = (int) $request->input('year', now()->year);

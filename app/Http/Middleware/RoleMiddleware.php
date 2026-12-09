@@ -6,8 +6,10 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
+// Middleware untuk membatasi akses rute berdasarkan role pengguna (Bendahara / Ketua).
 class RoleMiddleware
 {
+    // Pastikan pengguna sudah login dan memiliki salah satu role yang diizinkan.
     public function handle(
         Request $request,
         Closure $next,

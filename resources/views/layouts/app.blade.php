@@ -1,3 +1,4 @@
+{{-- Layout utama aplikasi terautentikasi: memuat sidebar navigasi sesuai role, top header, flash alert, dan konten halaman --}}
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -66,7 +67,7 @@
 </head>
 <body class="bg-lspgray-bg text-lspgray-text min-h-screen antialiased flex flex-col">
     <div class="flex min-h-screen">
-        <!-- SIDEBAR -->
+        {{-- Sidebar navigasi dinamis berdasarkan role (Bendahara / Ketua) --}}
         <aside class="w-64 bg-navy text-white flex flex-col justify-between shrink-0 min-h-screen">
             <div>
                 <!-- Brand Header -->
@@ -200,7 +201,7 @@
             </div>
         </aside>
 
-        <!-- MAIN VIEWPORT -->
+        {{-- Area konten utama: topbar profil, notifikasi flash, dan isi halaman --}}
         <div class="flex-1 flex flex-col min-w-0">
             <!-- TOP HEADER -->
             <header class="h-16 bg-white border-b border-lspgray-border flex items-center justify-between px-8 sticky top-0 z-30 shadow-xs">
@@ -266,6 +267,7 @@
                 </div>
             </header>
 
+            {{-- Pesan notifikasi sukses, error, atau validasi dari controller --}}
             <!-- FLASH ALERTS -->
             <div class="px-8 pt-4">
                 @if(session('success'))

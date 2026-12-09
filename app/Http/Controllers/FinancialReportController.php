@@ -11,8 +11,10 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
+// Controller Laporan Keuangan: menyusun ringkasan surplus/defisit, rekap per kategori, tren bulanan, serta ekspor CSV & PDF.
 class FinancialReportController extends Controller
 {
+    // Menampilkan halaman laporan keuangan terfilter periode dan pos dana.
     public function index(Request $request): View
     {
         ['start_date' => $startDate, 'end_date' => $endDate] = $this->validatedPeriod($request);
@@ -30,7 +32,7 @@ class FinancialReportController extends Controller
 
         $transactions = $query->get();
 
-        // 1. Summary Metrics
+        // 1. Metrik ringkasan periode (penerimaan, pengeluaran, surplus/defisit, saldo akhir)
         $incomeCount = $transactions->where('type', 'Penerimaan')->count();
         $totalIncome = (float) $transactions->where('type', 'Penerimaan')->sum('amount');
 
@@ -42,7 +44,7 @@ class FinancialReportController extends Controller
 
         $endingBalance = $this->calculateEndingBalance($endDate, $posDanaId);
 
-        // 2. Rekap per Kategori
+        // 2. Rekapitulasi total & persentase porsi per kategori
         $categoriesBreakdown = [];
         $grouped = $transactions->groupBy('category_id');
 
@@ -62,10 +64,10 @@ class FinancialReportController extends Controller
             ];
         }
 
-        // Sort by total descending
+        // Urutkan kategori dari nominal terbesar ke terkecil
         usort($categoriesBreakdown, fn($a, $b) => $b['total'] <=> $a['total']);
 
-        // 3. Monthly trend for the selected report period
+        // 3. Tren penerimaan & pengeluaran per bulan dalam rentang tanggal laporan
         $monthlyTrend = [];
         $rangeStart = Carbon::parse($startDate)->startOfDay();
         $rangeEnd = Carbon::parse($endDate)->endOfDay();
@@ -131,6 +133,7 @@ class FinancialReportController extends Controller
         ));
     }
 
+    // Mengekspor rincian transaksi laporan keuangan periode terpilih ke CSV (format Excel).
     public function exportExcel(Request $request): StreamedResponse
     {
         ['start_date' => $startDate, 'end_date' => $endDate] = $this->validatedPeriod($request);
@@ -200,6 +203,7 @@ class FinancialReportController extends Controller
         return response()->stream($callback, 200, $headers);
     }
 
+    // Menyiapkan tampilan cetak / PDF laporan keuangan beserta rekap per kategori.
     public function exportPdf(Request $request): View
     {
         ['start_date' => $startDate, 'end_date' => $endDate] = $this->validatedPeriod($request);
@@ -255,6 +259,7 @@ class FinancialReportController extends Controller
         ));
     }
 
+    // Menghitung saldo kas global sampai tanggal akhir periode (null jika difilter per satu pos dana).
     private function calculateEndingBalance(string $endDate, ?string $posDanaId): ?float
     {
         if ($posDanaId !== null && $posDanaId !== '' && $posDanaId !== 'Semua') {
@@ -279,6 +284,7 @@ class FinancialReportController extends Controller
         return $initialBalance + $income - $expense;
     }
 
+    // Memvalidasi rentang tanggal laporan (default: awal tahun berjalan hingga hari ini).
     private function validatedPeriod(Request $request): array
     {
         return validator(

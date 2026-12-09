@@ -8,8 +8,10 @@ use App\Models\Transaction;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
+// Controller dashboard untuk menyajikan ringkasan saldo, arus kas, dan status transaksi bagi Bendahara & Ketua.
 class DashboardController extends Controller
 {
+    // Dashboard Bendahara: saldo kas berjalan, rekap bulan ini, transaksi pending, dan serapan pos dana.
     public function index(Request $request): View
     {
         $currentDate = now();
@@ -18,11 +20,11 @@ class DashboardController extends Controller
         $monthName = $currentDate->copy()->locale('id')->translatedFormat('F');
         $today = $currentDate->toDateString();
 
-        // Opening Balance
+        // Ambil saldo awal tahun berjalan
         $openingBalance = OpeningBalance::where('year', $year)->first();
         $initialAmount = $openingBalance ? (float) $openingBalance->amount : 0.0;
 
-        // Approved Transactions totals
+        // Hitung total penerimaan & pengeluaran yang sudah disetujui hingga hari ini
         $totalApprovedIncome = (float) Transaction::where('status', 'approved')
             ->where('type', 'Penerimaan')
             ->whereYear('transaction_date', $year)
@@ -37,7 +39,7 @@ class DashboardController extends Controller
 
         $currentBalance = $initialAmount + $totalApprovedIncome - $totalApprovedExpense;
 
-        // Current month
+        // Rekap penerimaan & pengeluaran khusus bulan berjalan
         $monthIncome = (float) Transaction::where('status', 'approved')
             ->where('type', 'Penerimaan')
             ->whereYear('transaction_date', $year)
@@ -52,19 +54,19 @@ class DashboardController extends Controller
             ->whereDate('transaction_date', '<=', $today)
             ->sum('amount');
 
-        // Pending Transactions
+        // Ringkasan transaksi yang masih menunggu persetujuan Ketua
         $pendingQuery = Transaction::where('status', 'pending');
         $pendingCount = $pendingQuery->count();
         $pendingTotalAmount = (float) $pendingQuery->sum('amount');
 
-        // Recent transactions (last 5)
+        // 5 transaksi terbaru untuk tabel aktivitas terkini
         $recentTransactions = Transaction::with(['category', 'fundAllocation', 'assessor'])
             ->orderByDesc('transaction_date')
             ->orderByDesc('id')
             ->take(5)
             ->get();
 
-        // Fund Allocations for the current year
+        // Daftar pos alokasi dana pada tahun berjalan
         $allocations = FundAllocation::where('year', $year)->get();
 
         return view('dashboard.bendahara', compact(
@@ -80,6 +82,7 @@ class DashboardController extends Controller
         ));
     }
 
+    // Dashboard Ketua: ringkasan Year-to-Date (YTD), rasio pengeluaran, antrean approval, dan keputusan terbaru.
     public function ketuaIndex(Request $request): View
     {
         $currentDate = now();
@@ -87,11 +90,11 @@ class DashboardController extends Controller
         $today = $currentDate->toDateString();
         $monthName = $currentDate->copy()->locale('id')->translatedFormat('F');
 
-        // Opening Balance
+        // Saldo awal tahun berjalan
         $openingBalance = OpeningBalance::where('year', $year)->first();
         $initialAmount = $openingBalance ? (float) $openingBalance->amount : 0.0;
 
-        // YTD Approved totals
+        // Total penerimaan & pengeluaran disetujui sepanjang tahun berjalan (YTD)
         $ytdIncome = (float) Transaction::where('status', 'approved')
             ->where('type', 'Penerimaan')
             ->whereYear('transaction_date', $year)
@@ -106,12 +109,12 @@ class DashboardController extends Controller
 
         $currentBalance = $initialAmount + $ytdIncome - $ytdExpense;
 
-        // Pending
+        // Antrean transaksi pending
         $pendingQuery = Transaction::where('status', 'pending');
         $pendingCount = $pendingQuery->count();
         $pendingTotalAmount = (float) $pendingQuery->sum('amount');
 
-        // Recent Pending Transactions for Approval
+        // 5 transaksi pending terbaru yang perlu ditinjau Ketua
         $pendingTransactions = Transaction::with(['category', 'fundAllocation', 'creator', 'assessor', 'assessorSaving'])
             ->where('status', 'pending')
             ->orderByDesc('transaction_date')
@@ -119,10 +122,10 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
-        // Expense ratio: Expense / Income * 100
+        // Rasio pengeluaran terhadap penerimaan (%)
         $expenseRatio = $ytdIncome > 0 ? round(($ytdExpense / $ytdIncome) * 100, 1) : 0;
 
-        // Recent decisions (Approved / Rejected)
+        // 4 keputusan persetujuan/penolakan terakhir
         $recentDecisions = Transaction::with(['category'])
             ->whereIn('status', ['approved', 'rejected'])
             ->orderByDesc('approved_at')

@@ -4,14 +4,13 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+// Migrasi utama sistem keuangan: melengkapi tabel categories serta membuat tabel assessors, fund_allocations, opening_balances, assessor_savings, dan transactions.
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
+    // Membuat seluruh tabel sistem keuangan beserta relasi foreign key-nya.
     public function up(): void
     {
-        // Update categories table if needed
+        // Lengkapi kolom kode dan deskripsi pada tabel categories jika belum ada
         Schema::table('categories', function (Blueprint $table) {
             if (!Schema::hasColumn('categories', 'code')) {
                 $table->string('code', 50)->nullable()->after('id');
@@ -21,7 +20,7 @@ return new class extends Migration
             }
         });
 
-        // 1. assessors table
+        // 1. Tabel master data asesor
         if (!Schema::hasTable('assessors')) {
             Schema::create('assessors', function (Blueprint $table) {
                 $table->id();
@@ -34,7 +33,7 @@ return new class extends Migration
             });
         }
 
-        // 2. fund_allocations table
+        // 2. Tabel pos alokasi dana (pagu anggaran tahunan)
         if (!Schema::hasTable('fund_allocations')) {
             Schema::create('fund_allocations', function (Blueprint $table) {
                 $table->id();
@@ -48,7 +47,7 @@ return new class extends Migration
             });
         }
 
-        // 3. opening_balances table
+        // 3. Tabel saldo awal kas per tahun buku
         if (!Schema::hasTable('opening_balances')) {
             Schema::create('opening_balances', function (Blueprint $table) {
                 $table->id();
@@ -60,7 +59,7 @@ return new class extends Migration
             });
         }
 
-        // 4. assessor_savings table
+        // 4. Tabel catatan tabungan asesor per tahun (simpanan & pemakaian)
         if (!Schema::hasTable('assessor_savings')) {
             Schema::create('assessor_savings', function (Blueprint $table) {
                 $table->id();
@@ -73,7 +72,7 @@ return new class extends Migration
             });
         }
 
-        // 5. transactions table
+        // 5. Tabel transaksi keuangan utama beserta relasi dan status persetujuan
         if (!Schema::hasTable('transactions')) {
             Schema::create('transactions', function (Blueprint $table) {
                 $table->id();
@@ -98,9 +97,7 @@ return new class extends Migration
         }
     }
 
-    /**
-     * Reverse the migrations.
-     */
+    // Membatalkan migrasi dengan menghapus tabel sesuai urutan ketergantungan foreign key.
     public function down(): void
     {
         Schema::dropIfExists('transactions');

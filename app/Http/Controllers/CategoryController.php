@@ -7,8 +7,10 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
+// Controller master data kategori transaksi (khusus Bendahara).
 class CategoryController extends Controller
 {
+    // Menampilkan daftar kategori dengan filter jenis/pencarian dan ringkasan jumlah aktif.
     public function index(Request $request): View
     {
         $query = Category::query();
@@ -42,6 +44,7 @@ class CategoryController extends Controller
         ));
     }
 
+    // Menyimpan kategori transaksi baru setelah validasi input.
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -62,6 +65,7 @@ class CategoryController extends Controller
         return redirect()->route('categories.index')->with('success', 'Kategori baru berhasil ditambahkan.');
     }
 
+    // Memperbarui data kategori; jenis kategori dikunci jika sudah dipakai transaksi.
     public function update(Request $request, Category $category): RedirectResponse
     {
         $validated = $request->validate([
@@ -91,6 +95,7 @@ class CategoryController extends Controller
         return redirect()->route('categories.index')->with('success', 'Data kategori berhasil diperbarui.');
     }
 
+    // Mengubah status aktif/nonaktif kategori.
     public function toggleStatus(Category $category): RedirectResponse
     {
         $category->update(['is_active' => !$category->is_active]);
@@ -99,6 +104,7 @@ class CategoryController extends Controller
         return redirect()->route('categories.index')->with('success', "Kategori {$category->name} berhasil {$statusText}.");
     }
 
+    // Menghapus kategori jika belum memiliki transaksi terkait.
     public function destroy(Category $category): RedirectResponse
     {
         if ($category->transactions()->exists()) {

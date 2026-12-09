@@ -12,13 +12,15 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
+// Seeder data awal sistem keuangan (akun demo, master data, saldo awal, dan contoh transaksi).
 class DatabaseSeeder extends Seeder
 {
+    // Mengisi database dengan data awal secara idempoten (menggunakan updateOrCreate).
     public function run(): void
     {
         /*
         |--------------------------------------------------------------------------
-        | Users
+        | Akun Pengguna (Bendahara & Ketua)
         |--------------------------------------------------------------------------
         */
         $bendahara = User::updateOrCreate(
@@ -30,7 +32,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // Also alias dewi@nerafin.id if needed
+        // Alias email tambahan untuk Bendahara jika diperlukan
         User::updateOrCreate(
             ['email' => 'dewi@nerafin.id'],
             [
@@ -51,7 +53,7 @@ class DatabaseSeeder extends Seeder
 
         /*
         |--------------------------------------------------------------------------
-        | Categories (matching UI/UX)
+        | Kategori Transaksi
         |--------------------------------------------------------------------------
         */
         $categoriesData = [
@@ -75,7 +77,7 @@ class DatabaseSeeder extends Seeder
 
         /*
         |--------------------------------------------------------------------------
-        | Assessors (matching UI/UX)
+        | Master Data Asesor
         |--------------------------------------------------------------------------
         */
         $assessorsData = [
@@ -96,7 +98,7 @@ class DatabaseSeeder extends Seeder
 
         /*
         |--------------------------------------------------------------------------
-        | Assessor Savings (Year 2026)
+        | Tabungan Asesor (Tahun 2026)
         |--------------------------------------------------------------------------
         */
         $savingsData = [
@@ -120,7 +122,7 @@ class DatabaseSeeder extends Seeder
 
         /*
         |--------------------------------------------------------------------------
-        | Fund Allocations (Year 2026)
+        | Alokasi Dana (Tahun 2026)
         |--------------------------------------------------------------------------
         */
         $allocationsData = [
@@ -140,7 +142,7 @@ class DatabaseSeeder extends Seeder
 
         /*
         |--------------------------------------------------------------------------
-        | Opening Balance (Year 2026)
+        | Saldo Awal (Tahun 2026)
         |--------------------------------------------------------------------------
         */
         OpeningBalance::updateOrCreate(
@@ -154,7 +156,7 @@ class DatabaseSeeder extends Seeder
 
         /*
         |--------------------------------------------------------------------------
-        | Transactions (Approved, Pending, Rejected)
+        | Contoh Transaksi (Approved, Pending, Rejected)
         |--------------------------------------------------------------------------
         */
         $transactionsData = [
@@ -279,7 +281,6 @@ class DatabaseSeeder extends Seeder
                 'assessor_id' => $assessors['ASR-001']->id,
                 'assessor_saving_id' => $savings['ASR-001']->id,
                 'saving_used_amount' => 1250000,
-                'proof_document' => 'bukti-honor-september.pdf',
                 'status' => 'pending',
                 'created_by' => $bendahara->id,
                 'approved_by' => null,
@@ -293,7 +294,6 @@ class DatabaseSeeder extends Seeder
                 'amount' => 3600000,
                 'category_id' => $categories['KAT-006']->id,
                 'fund_allocation_id' => $allocations['AL-2026-001']->id,
-                'proof_document' => 'surat-tugas-perdin.pdf',
                 'status' => 'pending',
                 'created_by' => $bendahara->id,
                 'approved_by' => null,
@@ -307,7 +307,6 @@ class DatabaseSeeder extends Seeder
                 'amount' => 1250000,
                 'category_id' => $categories['KAT-008']->id,
                 'fund_allocation_id' => $allocations['AL-2026-004']->id,
-                'proof_document' => 'kwitansi-servis.pdf',
                 'status' => 'pending',
                 'created_by' => $bendahara->id,
                 'approved_by' => null,

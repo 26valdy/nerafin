@@ -1,10 +1,11 @@
+{{-- Halaman login aplikasi: panel kiri informasi sistem & panel kanan form kredensial --}}
 @extends('layouts.guest')
 
 @section('title', 'Login - NERAFIN')
 
 @section('content')
 <div class="min-h-screen grid grid-cols-1 lg:grid-cols-12">
-    <!-- LEFT SIDEBAR / HERO -->
+    {{-- Panel kiri: branding dan ringkasan fitur aplikasi --}}
     <div class="lg:col-span-5 bg-navy text-white flex flex-col justify-between p-12 lg:p-16">
         <!-- Brand Header -->
         <div class="flex items-center gap-3.5">

@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
+// Model pengguna aplikasi dengan dukungan autentikasi dan pengecekan role.
 class User extends Authenticatable
 {
     use Notifiable;
@@ -29,11 +30,13 @@ class User extends Authenticatable
         ];
     }
 
+    // Helper untuk memeriksa apakah pengguna berperan sebagai Bendahara.
     public function isBendahara(): bool
     {
         return $this->role === 'Bendahara';
     }
 
+    // Helper untuk memeriksa apakah pengguna berperan sebagai Ketua.
     public function isKetua(): bool
     {
         return $this->role === 'Ketua';

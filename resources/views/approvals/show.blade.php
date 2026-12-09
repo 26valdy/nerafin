@@ -1,3 +1,4 @@
+{{-- Halaman Detail Persetujuan (Ketua): tampilan halaman penuh untuk meninjau, menyetujui, atau menolak transaksi pending --}}
 @extends('layouts.app')
 
 @section('title', 'Detail Persetujuan ' . $transaction->transaction_code)
@@ -54,7 +55,7 @@
                 <dt class="text-lspgray-muted">Dokumen bukti</dt>
                 <dd class="mt-1 font-semibold text-teal">
                     @if($transaction->proof_document)
-                        <a href="{{ route('transactions.proof', $transaction) }}" class="hover:underline">{{ $transaction->proof_document }}</a>
+                        <a href="{{ route('transactions.proof', $transaction) }}" class="hover:underline">{{ basename($transaction->proof_document) }}</a>
                     @else
                         Tidak ada lampiran
                     @endif

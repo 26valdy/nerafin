@@ -8,8 +8,10 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
+// Controller manajemen pos alokasi dana dan saldo awal tahun buku.
 class FundAllocationController extends Controller
 {
+    // Menampilkan daftar alokasi dana dan saldo awal untuk tahun buku yang dipilih.
     public function index(Request $request): View
     {
         $year = (int) $request->input('year', 2026);
@@ -29,6 +31,7 @@ class FundAllocationController extends Controller
         return view('fund_allocations.index', compact('allocations', 'openingBalance', 'year'));
     }
 
+    // Menyimpan pos alokasi dana baru dengan kode otomatis berformat AL-TAHUN-XXX.
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -52,6 +55,7 @@ class FundAllocationController extends Controller
             ->with('success', 'Alokasi dana berhasil ditambahkan.');
     }
 
+    // Memperbarui nama, deskripsi, pagu anggaran, dan status pos alokasi dana.
     public function update(Request $request, FundAllocation $fundAllocation): RedirectResponse
     {
         $validated = $request->validate([
@@ -70,6 +74,7 @@ class FundAllocationController extends Controller
             ->with('success', 'Alokasi dana berhasil diperbarui.');
     }
 
+    // Menyimpan atau memperbarui saldo awal tahun buku (tanggal harus di tahun yang sama).
     public function updateOpeningBalance(Request $request): RedirectResponse
     {
         $validated = $request->validate([

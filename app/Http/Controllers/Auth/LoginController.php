@@ -8,13 +8,16 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
+// Controller autentikasi untuk proses login, redirect berdasarkan role, dan logout.
 class LoginController extends Controller
 {
+    // Menampilkan halaman form login.
     public function show(): View
     {
         return view('auth.login');
     }
 
+    // Memvalidasi kredensial, meregenerasi session, lalu mengarahkan user sesuai role.
     public function login(Request $request): RedirectResponse
     {
         $credentials = $request->validate([
@@ -29,7 +32,7 @@ class LoginController extends Controller
         $remember = $request->boolean('remember');
 
         if (Auth::attempt($credentials, $remember)) {
-            $request->session()->regenerate();
+            $request->session()->regenerate(); // Cegah session fixation setelah login berhasil
 
             /** @var \App\Models\User $user */
             $user = Auth::user();
@@ -49,6 +52,7 @@ class LoginController extends Controller
             ->onlyInput('email');
     }
 
+    // Menghapus sesi autentikasi dan mengarahkan kembali ke halaman login.
     public function logout(Request $request): RedirectResponse
     {
         Auth::logout();

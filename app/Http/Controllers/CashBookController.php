@@ -10,8 +10,10 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
+// Controller Buku Kas: menyajikan mutasi transaksi approved secara kronologis beserta saldo berjalan (running balance).
 class CashBookController extends Controller
 {
+    // Menampilkan buku kas bulanan beserta perhitungan saldo awal periode, mutasi, dan saldo akhir.
     public function index(Request $request): View
     {
         $validated = $request->validate([
@@ -26,15 +28,15 @@ class CashBookController extends Controller
 
         $allocations = FundAllocation::where('is_active', true)->orderBy('name')->get();
 
-        // Start and end of chosen month
+        // Tentukan rentang tanggal awal & akhir bulan terpilih
         $startDate = Carbon::create($year, $month, 1)->startOfMonth()->toDateString();
         $endDate = Carbon::create($year, $month, 1)->endOfMonth()->toDateString();
 
-        // 1. Initial balance at start of year
+        // 1. Ambil saldo awal tahun buku
         $openingBalance = OpeningBalance::where('year', $year)->first();
         $yearlyInitial = $openingBalance ? (float) $openingBalance->amount : 0.0;
 
-        // 2. Prior approved transactions before this month in this year
+        // 2. Hitung akumulasi transaksi approved sebelum bulan terpilih sebagai saldo awal periode
         $priorIncome = (float) Transaction::where('status', 'approved')
             ->where('type', 'Penerimaan')
             ->whereYear('transaction_date', $year)
@@ -51,7 +53,7 @@ class CashBookController extends Controller
 
         $periodOpeningBalance = $yearlyInitial + $priorIncome - $priorExpense;
 
-        // 3. Transactions in this month (Approved only, chronological)
+        // 3. Ambil transaksi approved pada bulan terpilih secara kronologis
         $query = Transaction::with(['category', 'fundAllocation'])
             ->where('status', 'approved')
             ->whereBetween('transaction_date', [$startDate, $endDate]);
@@ -63,14 +65,14 @@ class CashBookController extends Controller
         $transactions = $query->orderBy('transaction_date')->orderBy('id')->get();
         $transactionCount = $transactions->count();
 
-        // Calculate running balances
+        // Hitung saldo berjalan (running balance) untuk setiap baris mutasi
         $runningBalance = $periodOpeningBalance;
         $totalPeriodIncome = 0;
         $totalPeriodExpense = 0;
 
         $mutations = [];
 
-        // Add Saldo Awal as first row if viewing all pos dana
+        // Sisipkan baris saldo awal sebagai entri pertama tabel mutasi
         $mutations[] = [
             'date' => Carbon::parse($startDate)->format('d M Y'),
             'reference' => 'SALDO-AWAL',
@@ -122,6 +124,7 @@ class CashBookController extends Controller
         ));
     }
 
+    // Mengekspor buku kas periode terpilih ke format CSV dengan perhitungan saldo berjalan.
     public function export(Request $request): StreamedResponse
     {
         $validated = $request->validate([

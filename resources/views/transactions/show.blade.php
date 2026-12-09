@@ -1,3 +1,4 @@
+{{-- Halaman Detail Transaksi: menampilkan rincian nominal, relasi, status persetujuan, dan tautan unduh bukti --}}
 @extends('layouts.app')
 
 @section('title', 'Detail Transaksi ' . $transaction->transaction_code . ' - NERAFIN')
@@ -74,7 +75,7 @@
                 <span class="text-lspgray-muted text-[11px]">Dokumen Bukti</span>
                 @if($transaction->proof_document)
                     <a href="{{ route('transactions.proof', $transaction) }}" class="font-semibold text-teal mt-0.5 hover:underline">
-                        {{ $transaction->proof_document }}
+                        {{ basename($transaction->proof_document) }}
                     </a>
                 @else
                     <p class="font-semibold text-teal mt-0.5">Tidak ada lampiran</p>

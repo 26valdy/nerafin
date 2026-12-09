@@ -1,3 +1,4 @@
+{{-- Halaman Tambah Kategori (standalone) --}}
 <!DOCTYPE html>
 <html lang="id">
 <head>

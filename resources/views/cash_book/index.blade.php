@@ -1,3 +1,4 @@
+{{-- Halaman Buku Kas: menampilkan mutasi transaksi approved secara kronologis beserta saldo berjalan dan ekspor CSV --}}
 @extends('layouts.app')
 
 @section('title', 'Buku Kas - NERAFIN')

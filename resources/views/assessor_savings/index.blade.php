@@ -1,3 +1,4 @@
+{{-- Halaman Tabungan Asesor: rekap simpanan/pemakaian per tahun buku, modal mutasi tabungan, dan ekspor CSV --}}
 @extends('layouts.app')
 
 @section('title', 'Tabungan Asesor - NERAFIN')

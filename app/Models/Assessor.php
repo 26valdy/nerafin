@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+// Model master data asesor beserta relasi tabungan dan transaksi terkait.
 class Assessor extends Model
 {
     use HasFactory;
@@ -40,17 +41,13 @@ class Assessor extends Model
         return $this->code ?? sprintf('ASR-%03d', $this->id);
     }
 
-    /**
-     * Get saving record for a specific year, or current year.
-     */
+    // Mengambil catatan tabungan asesor untuk tahun tertentu.
     public function savingForYear(int $year): ?AssessorSaving
     {
         return $this->savings()->where('year', $year)->first();
     }
 
-    /**
-     * Get current balance for a specific year (default: 2026).
-     */
+    // Mengambil saldo akhir tabungan dari tahun terbaru yang tersedia.
     public function getBalanceAttribute(): float
     {
         $saving = $this->savings()->orderByDesc('year')->first();

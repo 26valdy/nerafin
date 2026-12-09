@@ -1,3 +1,4 @@
+{{-- Halaman Alokasi Dana & Saldo Awal: pengelolaan pagu anggaran per tahun buku dan pengaturan saldo awal kas --}}
 @extends('layouts.app')
 
 @section('title', 'Alokasi Dana & Saldo Awal - NERAFIN')

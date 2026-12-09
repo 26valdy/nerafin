@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+// Model pencatatan saldo tabungan asesor per tahun (total simpanan dan pemakaian).
 class AssessorSaving extends Model
 {
     use HasFactory;
@@ -37,6 +38,7 @@ class AssessorSaving extends Model
         return $this->hasMany(Transaction::class);
     }
 
+    // Menghitung sisa saldo akhir tabungan (simpanan dikurangi pemakaian).
     public function getEndingBalanceAttribute(): float
     {
         return max(0, (float) $this->saved_amount - (float) $this->used_amount);

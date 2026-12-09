@@ -1,3 +1,4 @@
+{{-- Halaman Data Master Asesor: daftar asesor, ringkasan tabungan, modal tambah/edit, toggle status, dan ekspor CSV --}}
 @extends('layouts.app')
 
 @section('title', 'Data Master Asesor - NERAFIN')

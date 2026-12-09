@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+// Model pos alokasi dana (anggaran) tahunan beserta perhitungan realisasi dan sisa pagunya.
 class FundAllocation extends Model
 {
     use HasFactory;
@@ -38,6 +39,7 @@ class FundAllocation extends Model
         return $this->code ?? sprintf('AL-%d-%03d', $this->year ?? date('Y'), $this->id);
     }
 
+    // Menghitung total pengeluaran yang sudah disetujui (approved) pada alokasi ini.
     public function getSpentAmountAttribute(): float
     {
         return (float) $this->transactions()
@@ -46,11 +48,13 @@ class FundAllocation extends Model
             ->sum('amount');
     }
 
+    // Menghitung sisa pagu anggaran (minimal 0 agar tidak bernilai negatif).
     public function getRemainingAmountAttribute(): float
     {
         return max(0, (float) $this->budget_amount - $this->spent_amount);
     }
 
+    // Menghitung persentase serapan anggaran (maksimal 100%).
     public function getPercentageUsedAttribute(): float
     {
         if ($this->budget_amount <= 0) {

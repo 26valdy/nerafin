@@ -1,3 +1,4 @@
+{{-- Halaman Dashboard Bendahara: menampilkan saldo kas, arus kas bulan ini, transaksi terbaru, dan progres pos dana --}}
 @extends('layouts.app')
 
 @section('title', 'Dashboard Bendahara - NERAFIN')
@@ -22,7 +23,7 @@
         </div>
     </div>
 
-    <!-- Top 4 Metric Cards -->
+    {{-- Kartu ringkasan metrik keuangan utama --}}
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <!-- Saldo saat ini -->
         <div class="bg-white rounded-2xl border border-lspgray-border p-5 flex flex-col justify-between shadow-xs">

@@ -1,3 +1,4 @@
+{{-- Partial form kategori yang dipakai ulang pada halaman tambah dan edit kategori --}}
 @csrf
 
 <div class="field">

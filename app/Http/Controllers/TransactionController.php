@@ -16,8 +16,10 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
+// Controller transaksi untuk Bendahara: daftar, pengajuan transaksi baru, detail, unduh bukti, dan ekspor CSV.
 class TransactionController extends Controller
 {
+    // Menampilkan riwayat transaksi dengan filter pencarian, jenis, status, dan periode.
     public function index(Request $request): View
     {
         $query = Transaction::with(['category', 'fundAllocation', 'assessor', 'creator']);
@@ -42,7 +44,7 @@ class TransactionController extends Controller
         }
 
         if ($request->filled('period')) {
-            // Period format: YYYY-MM
+            // Format periode: YYYY-MM
             $parts = explode('-', $request->period);
             if (count($parts) === 2) {
                 $query->whereYear('transaction_date', $parts[0])
@@ -58,6 +60,7 @@ class TransactionController extends Controller
         return view('transactions.index', compact('transactions'));
     }
 
+    // Menampilkan form pengajuan transaksi baru dengan data master yang aktif.
     public function create(): View
     {
         $categories = Category::where('is_active', true)->orderBy('name')->get();
@@ -70,6 +73,7 @@ class TransactionController extends Controller
         return view('transactions.create', compact('categories', 'allocations', 'assessors'));
     }
 
+    // Memvalidasi dan menyimpan pengajuan transaksi baru dengan status awal pending.
     public function store(Request $request): RedirectResponse
     {
         $rules = [
@@ -104,7 +108,7 @@ class TransactionController extends Controller
 
         $validated = $request->validate($rules, $messages);
 
-        // Custom validation 1: Check category type matches transaction type
+        // Validasi bisnis 1: jenis kategori harus sesuai jenis transaksi, dan pos dana harus aktif di tahun transaksi
         $category = Category::find($validated['category_id']);
         if (!$category || !$category->is_active) {
             return back()->withErrors(['category_id' => 'Kategori yang dipilih tidak aktif atau tidak valid.'])->withInput();
@@ -142,7 +146,7 @@ class TransactionController extends Controller
             }
         }
 
-        // Custom validation 2: If saving usage is specified, validate against assessor saving balance
+        // Validasi bisnis 2: pemakaian tabungan asesor hanya untuk pengeluaran dan tidak boleh melebihi saldo/nominal transaksi
         $savingUsed = (float) ($validated['saving_used_amount'] ?? 0);
         $assessorSavingId = null;
 
@@ -176,13 +180,13 @@ class TransactionController extends Controller
             $assessorSavingId = $saving?->id;
         }
 
-        // Handle attachment upload if present
+        // Simpan file bukti transaksi ke disk lokal (non-publik) jika diunggah
         $proofDoc = null;
         if ($request->hasFile('proof_file')) {
-            $file = $request->file('proof_file');
-            $fileName = time() . '_' . $file->getClientOriginalName();
-            $file->storeAs('proofs', $fileName, 'public');
-            $proofDoc = $fileName;
+            $proofDoc = $request->file('proof_file')->store('proofs', 'local');
+            if ($proofDoc === false) {
+                throw new \RuntimeException('Bukti transaksi gagal disimpan.');
+            }
         }
 
         Transaction::create([
@@ -204,22 +208,33 @@ class TransactionController extends Controller
             ->with('success', 'Transaksi berhasil disimpan dan diajukan untuk persetujuan Ketua.');
     }
 
+    // Menampilkan halaman detail transaksi beserta relasi terkait.
     public function show(Transaction $transaction): View
     {
         $transaction->load(['category', 'fundAllocation', 'assessor', 'assessorSaving', 'creator', 'approver']);
         return view('transactions.show', compact('transaction'));
     }
 
+    // Mengunduh file bukti transaksi dari storage lokal setelah memvalidasi path agar aman dari path traversal.
     public function proof(Transaction $transaction): StreamedResponse
     {
         abort_unless($transaction->proof_document, 404);
 
-        $path = 'proofs/' . $transaction->proof_document;
-        abort_unless(Storage::disk('public')->exists($path), 404);
+        $path = $transaction->proof_document;
+        $proofName = substr($path, strlen('proofs/'));
+        abort_unless(
+            str_starts_with($path, 'proofs/')
+            && $proofName !== ''
+            && basename($proofName) === $proofName
+            && !str_contains($proofName, '\\'),
+            404
+        );
+        abort_unless(Storage::disk('local')->exists($path), 404);
 
-        return Storage::disk('public')->download($path);
+        return Storage::disk('local')->download($path);
     }
 
+    // Mengekspor daftar transaksi terfilter ke format CSV (UTF-8 BOM agar rapi di Excel).
     public function export(Request $request): StreamedResponse
     {
         $fileName = 'Riwayat_Transaksi_LSP_' . date('Ymd_His') . '.csv';

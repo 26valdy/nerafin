@@ -1,3 +1,4 @@
+{{-- Halaman Data Master Kategori: daftar kategori, filter jenis, modal tambah/edit, dan toggle status --}}
 @extends('layouts.app')
 
 @section('title', 'Data Master Kategori - NERAFIN')

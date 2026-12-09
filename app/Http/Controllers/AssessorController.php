@@ -9,8 +9,10 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
+// Controller master data asesor beserta saldo tabungan dan ekspor CSV.
 class AssessorController extends Controller
 {
+    // Menampilkan daftar asesor terfilter beserta ringkasan total tabungan tahun berjalan.
     public function index(Request $request): View
     {
         $query = Assessor::with('savings');
@@ -30,7 +32,7 @@ class AssessorController extends Controller
         $totalAssessors = Assessor::count();
         $activeAssessors = Assessor::where('is_active', true)->count();
 
-        // Total savings for the current year
+        // Total saldo tabungan seluruh asesor pada tahun berjalan
         $year = now()->year;
         $totalSavings = AssessorSaving::where('year', $year)
             ->selectRaw('SUM(saved_amount - used_amount) as total')
@@ -45,6 +47,7 @@ class AssessorController extends Controller
         ));
     }
 
+    // Menyimpan asesor baru (otomatis generate kode ASR-XXX jika kosong) beserta saldo awal opsional.
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -78,6 +81,7 @@ class AssessorController extends Controller
         return redirect()->route('assessors.index')->with('success', 'Data asesor berhasil ditambahkan.');
     }
 
+    // Memperbarui profil dan status aktif asesor.
     public function update(Request $request, Assessor $assessor): RedirectResponse
     {
         $validated = $request->validate([
@@ -96,6 +100,7 @@ class AssessorController extends Controller
         return redirect()->route('assessors.index')->with('success', 'Data asesor berhasil diperbarui.');
     }
 
+    // Mengubah status aktif/nonaktif asesor.
     public function toggleStatus(Assessor $assessor): RedirectResponse
     {
         $assessor->update(['is_active' => !$assessor->is_active]);
@@ -104,6 +109,7 @@ class AssessorController extends Controller
         return redirect()->route('assessors.index')->with('success', "Asesor {$assessor->name} berhasil {$statusText}.");
     }
 
+    // Mengekspor daftar asesor beserta saldo tabungannya ke file CSV.
     public function export(Request $request): StreamedResponse
     {
         $fileName = 'Data_Asesor_LSP_' . date('Ymd_His') . '.csv';
@@ -120,7 +126,7 @@ class AssessorController extends Controller
 
         $callback = function () use ($assessors) {
             $output = fopen('php://output', 'w');
-            // Write UTF-8 BOM
+            // Tulis UTF-8 BOM agar karakter terbaca rapi saat dibuka di Excel
             fprintf($output, chr(0xEF).chr(0xBB).chr(0xBF));
 
             fputcsv($output, ['KODE', 'NAMA ASESOR', 'NO. REGISTRASI', 'BIDANG KOMPETENSI', 'SALDO TABUNGAN', 'STATUS']);

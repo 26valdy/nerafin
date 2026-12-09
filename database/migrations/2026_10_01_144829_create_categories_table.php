@@ -4,6 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+// Migrasi pembuatan tabel master kategori transaksi (Penerimaan / Pengeluaran).
 return new class extends Migration
 {
     public function up(): void

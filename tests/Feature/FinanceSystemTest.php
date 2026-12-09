@@ -10,6 +10,7 @@ use App\Models\OpeningBalance;
 use App\Models\Transaction;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -394,8 +395,8 @@ class FinanceSystemTest extends TestCase
 
     public function test_authorized_users_can_download_transaction_proof(): void
     {
-        Storage::fake('public');
-        Storage::disk('public')->put('proofs/nota-uji.pdf', 'nota');
+        Storage::fake('local');
+        Storage::disk('local')->put('proofs/nota-uji.pdf', 'nota');
 
         $transaction = Transaction::create([
             'transaction_code' => 'TRX-PROOF-001',
@@ -404,7 +405,7 @@ class FinanceSystemTest extends TestCase
             'description' => 'Transaksi dengan bukti',
             'amount' => 750000,
             'category_id' => $this->categoryExpense->id,
-            'proof_document' => 'nota-uji.pdf',
+            'proof_document' => 'proofs/nota-uji.pdf',
             'status' => 'pending',
             'created_by' => $this->bendahara->id,
         ]);
@@ -413,6 +414,46 @@ class FinanceSystemTest extends TestCase
             ->get("/transactions/{$transaction->id}/proof");
 
         $response->assertOk();
+    }
+
+    public function test_transaction_proof_upload_is_stored_on_private_disk(): void
+    {
+        Storage::fake('local');
+        Storage::fake('public');
+
+        $response = $this->actingAs($this->bendahara)->post('/transactions', [
+            'transaction_date' => '2026-09-25',
+            'type' => 'Pengeluaran',
+            'category_id' => $this->categoryExpense->id,
+            'description' => 'Transaksi dengan bukti privat',
+            'amount' => 750000,
+            'proof_file' => UploadedFile::fake()->createWithContent('nota.pdf', '%PDF-1.4 test document'),
+        ]);
+
+        $response->assertRedirect(route('transactions.index'));
+        $transaction = Transaction::where('description', 'Transaksi dengan bukti privat')->firstOrFail();
+        $this->assertStringStartsWith('proofs/', $transaction->proof_document);
+        Storage::disk('local')->assertExists($transaction->proof_document);
+        Storage::disk('public')->assertMissing($transaction->proof_document);
+    }
+
+    public function test_proof_download_rejects_paths_outside_private_proof_directory(): void
+    {
+        $transaction = Transaction::create([
+            'transaction_code' => 'TRX-PROOF-PATH-001',
+            'transaction_date' => '2026-09-25',
+            'type' => 'Pengeluaran',
+            'description' => 'Transaksi dengan path bukti tidak valid',
+            'amount' => 750000,
+            'category_id' => $this->categoryExpense->id,
+            'proof_document' => '../.env',
+            'status' => 'pending',
+            'created_by' => $this->bendahara->id,
+        ]);
+
+        $this->actingAs($this->ketua)
+            ->get("/transactions/{$transaction->id}/proof")
+            ->assertNotFound();
     }
 
     public function test_ketua_can_open_pending_approval_detail_page(): void

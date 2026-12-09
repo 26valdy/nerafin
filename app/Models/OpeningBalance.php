@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+// Model pencatatan saldo awal kas untuk setiap tahun buku.
 class OpeningBalance extends Model
 {
     use HasFactory;

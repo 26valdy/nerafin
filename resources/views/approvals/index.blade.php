@@ -1,3 +1,4 @@
+{{-- Halaman Persetujuan Transaksi (Ketua): daftar transaksi pending, modal tinjauan detail AJAX, serta aksi Approve/Reject --}}
 @extends('layouts.app')
 
 @section('title', 'Persetujuan Transaksi - NERAFIN')
@@ -333,6 +334,7 @@
 @endsection
 
 @stack('scripts')
+{{-- Skrip modal AJAX untuk memuat detail transaksi pending dan menangani form penolakan --}}
 <script>
     function openApprovalModal(id) {
         fetch('/approvals/' + id, {
