@@ -75,7 +75,8 @@
 <body class="bg-lspgray-bg text-lspgray-text min-h-screen antialiased flex flex-col">
     <div class="flex min-h-screen">
         {{-- Sidebar navigasi dinamis berdasarkan role (Bendahara / Ketua) --}}
-        <aside class="w-64 bg-navy text-white flex flex-col justify-between shrink-0 min-h-screen">
+        {{-- Menjaga sidebar tetap di sisi layar saat konten halaman digulir. --}}
+        <aside class="w-64 bg-navy text-white flex flex-col justify-between shrink-0 self-start sticky top-0 h-screen overflow-y-auto">
             <div>
                 <!-- Brand Header -->
                 <div class="p-6 flex items-center gap-3">
