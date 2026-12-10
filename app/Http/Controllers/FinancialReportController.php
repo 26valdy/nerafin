@@ -6,8 +6,11 @@ use App\Models\Category;
 use App\Models\FundAllocation;
 use App\Models\OpeningBalance;
 use App\Models\Transaction;
+use App\Support\ExcelExport;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -133,7 +136,7 @@ class FinancialReportController extends Controller
         ));
     }
 
-    // Mengekspor rincian transaksi laporan keuangan periode terpilih ke CSV (format Excel).
+    // Mengekspor laporan keuangan periode terpilih ke Excel (.xlsx) berisi 2 sheet: Ringkasan & Rincian Transaksi.
     public function exportExcel(Request $request): StreamedResponse
     {
         ['start_date' => $startDate, 'end_date' => $endDate] = $this->validatedPeriod($request);
@@ -143,68 +146,134 @@ class FinancialReportController extends Controller
             ->where('status', 'approved')
             ->whereBetween('transaction_date', [$startDate, $endDate]);
 
-        if (!empty($posDanaId) && $posDanaId !== 'Semua') {
+        $filterByAllocation = !empty($posDanaId) && $posDanaId !== 'Semua';
+        if ($filterByAllocation) {
             $query->where('fund_allocation_id', $posDanaId);
         }
 
         $transactions = $query->orderBy('transaction_date')->get();
+        $totalIncome = (float) $transactions->where('type', 'Penerimaan')->sum('amount');
+        $totalExpense = (float) $transactions->where('type', 'Pengeluaran')->sum('amount');
+        $surplus = $totalIncome - $totalExpense;
+        $endingBalance = $this->calculateEndingBalance($endDate, $posDanaId);
+        $posDanaName = $filterByAllocation
+            ? (FundAllocation::find($posDanaId)?->name ?? 'Pos Dana Terpilih')
+            : 'Semua Pos Dana';
+        $periodLabel = Carbon::parse($startDate)->format('d/m/Y') . ' s.d. ' . Carbon::parse($endDate)->format('d/m/Y');
 
-        $fileName = 'Laporan_Keuangan_LSP_' . date('Ymd_His') . '.csv';
+        $spreadsheet = ExcelExport::createSpreadsheet('Laporan Keuangan NERAFIN', 'Ringkasan & Kategori');
 
-        $headers = [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => "attachment; filename=\"{$fileName}\"",
-            'Pragma' => 'no-cache',
-            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
-            'Expires' => '0',
+        // Sheet 1: Ringkasan Eksekutif & Rekap per Kategori
+        $summarySheet = $spreadsheet->getActiveSheet();
+        $meta = [
+            'Periode' => $periodLabel,
+            'Pos Dana' => $posDanaName,
+            'Dicetak pada' => now()->format('d/m/Y H:i'),
         ];
+        $nextRow = ExcelExport::writeDocumentHeader($summarySheet, 'Laporan Keuangan - Ringkasan', $meta, 6);
 
-        $callback = function () use ($transactions, $startDate, $endDate) {
-            $output = fopen('php://output', 'w');
-            fprintf($output, chr(0xEF).chr(0xBB).chr(0xBF));
+        $kpiRows = [
+            [1, 'Total Penerimaan', 'Penerimaan Disetujui', $transactions->where('type', 'Penerimaan')->count(), $totalIncome, ''],
+            [2, 'Total Pengeluaran', 'Pengeluaran Disetujui', $transactions->where('type', 'Pengeluaran')->count(), $totalExpense, ''],
+            [3, 'Surplus / (Defisit)', 'Selisih Bersih Periode', $transactions->count(), $surplus, ''],
+        ];
+        if ($endingBalance !== null) {
+            $kpiRows[] = [4, 'Saldo Akhir Kas', 'Akumulasi s.d. Akhir Periode', '-', $endingBalance, ''];
+        }
 
-            fputcsv($output, ['LAPORAN KEUANGAN LSP KOMPETENSI NUSANTARA']);
-            fputcsv($output, ["Periode: {$startDate} s.d. {$endDate}"]);
-            fputcsv($output, []);
+        $afterKpiRow = ExcelExport::writeTable(
+            $summarySheet,
+            $nextRow + 1,
+            ['NO', 'INDIKATOR', 'KETERANGAN', 'JML TRANSAKSI', 'NOMINAL', 'CATATAN'],
+            $kpiRows,
+            [
+                'centerCols' => [1, 4],
+                'currencyCols' => [5],
+                'freezeHeader' => false,
+            ]
+        );
 
-            fputcsv($output, ['NO', 'TANGGAL', 'KODE TRANSAKSI', 'JENIS', 'KATEGORI', 'POS DANA', 'JUMLAH (RP)', 'KETERANGAN']);
+        // Rekap per Kategori di bawah tabel KPI
+        $categoryRows = [];
+        $grouped = $transactions->groupBy('category_id');
+        foreach ($grouped as $catId => $txs) {
+            $cat = Category::find($catId);
+            $catTotal = (float) $txs->sum('amount');
+            $type = $txs->first()->type;
+            $denominator = $type === 'Penerimaan' ? $totalIncome : $totalExpense;
+            $portion = $denominator > 0 ? round(($catTotal / $denominator) * 100, 1) : 0;
 
-            $no = 1;
-            $totalPenerimaan = 0;
-            $totalPengeluaran = 0;
+            $categoryRows[] = [
+                'name' => ExcelExport::cleanText($cat?->name, 'Lain-lain'),
+                'type' => $type,
+                'count' => $txs->count(),
+                'total' => $catTotal,
+                'portion' => $portion . '%',
+            ];
+        }
+        usort($categoryRows, fn($a, $b) => $b['total'] <=> $a['total']);
 
-            foreach ($transactions as $t) {
-                if ($t->type === 'Penerimaan') {
-                    $totalPenerimaan += (float) $t->amount;
-                } else {
-                    $totalPengeluaran += (float) $t->amount;
-                }
+        $catTableRows = [];
+        foreach ($categoryRows as $idx => $cb) {
+            $catTableRows[] = [$idx + 1, $cb['name'], $cb['type'], $cb['count'], $cb['total'], $cb['portion']];
+        }
 
-                fputcsv($output, [
-                    $no++,
-                    $t->transaction_date->format('d/m/Y'),
-                    $t->transaction_code,
-                    $t->type,
-                    $t->category?->name ?? '-',
-                    $t->fundAllocation?->name ?? '-',
-                    number_format($t->amount, 0, ',', '.'),
-                    $t->description,
-                ]);
-            }
+        ExcelExport::writeTable(
+            $summarySheet,
+            $afterKpiRow + 2,
+            ['NO', 'NAMA KATEGORI', 'JENIS', 'JML TRANSAKSI', 'TOTAL REALISASI', 'PORSI'],
+            $catTableRows,
+            [
+                'centerCols' => [1, 3, 4, 6],
+                'currencyCols' => [5],
+                'freezeHeader' => false,
+            ]
+        );
 
-            fputcsv($output, []);
-            fputcsv($output, ['', '', '', 'TOTAL PENERIMAAN', '', '', number_format($totalPenerimaan, 0, ',', '.')]);
-            fputcsv($output, ['', '', '', 'TOTAL PENGELUARAN', '', '', number_format($totalPengeluaran, 0, ',', '.')]);
-            fputcsv($output, ['', '', '', 'SURPLUS / (DEFISIT)', '', '', number_format($totalPenerimaan - $totalPengeluaran, 0, ',', '.')]);
+        // Sheet 2: Rincian Transaksi Approved
+        $detailSheet = $spreadsheet->createSheet();
+        $detailSheet->setTitle('Rincian Transaksi');
+        $detailHeaders = ['NO', 'TANGGAL', 'KODE TRANSAKSI', 'JENIS', 'KATEGORI', 'POS DANA', 'JUMLAH', 'KETERANGAN'];
+        $detailNextRow = ExcelExport::writeDocumentHeader($detailSheet, 'Laporan Keuangan - Rincian Transaksi', $meta, count($detailHeaders));
 
-            fclose($output);
-        };
+        $detailRows = [];
+        foreach ($transactions as $idx => $t) {
+            $detailRows[] = [
+                $idx + 1,
+                $t->transaction_date->format('d/m/Y'),
+                $t->transaction_code,
+                $t->type,
+                ExcelExport::cleanText($t->category?->name),
+                ExcelExport::cleanText($t->fundAllocation?->name),
+                (float) $t->amount,
+                ExcelExport::cleanText($t->description),
+            ];
+        }
 
-        return response()->stream($callback, 200, $headers);
+        $summaryFooter = [
+            ['', '', '', '', '', 'TOTAL PENERIMAAN', $totalIncome, ''],
+            ['', '', '', '', '', 'TOTAL PENGELUARAN', $totalExpense, ''],
+            ['', '', '', '', '', 'SURPLUS / (DEFISIT)', $surplus, ''],
+        ];
+        if ($endingBalance !== null) {
+            $summaryFooter[] = ['', '', '', '', '', 'SALDO AKHIR KAS', $endingBalance, ''];
+        }
+
+        ExcelExport::writeTable($detailSheet, $detailNextRow + 1, $detailHeaders, $detailRows, [
+            'centerCols' => [1, 2, 3, 4],
+            'currencyCols' => [7],
+            'wrapCols' => [8],
+            'summaryRows' => $summaryFooter,
+        ]);
+
+        $spreadsheet->setActiveSheetIndex(0);
+        $fileName = 'Laporan_Keuangan_NERAFIN_' . date('Ymd_His') . '.xlsx';
+
+        return ExcelExport::stream($spreadsheet, $fileName);
     }
 
-    // Menyiapkan tampilan cetak / PDF laporan keuangan beserta rekap per kategori.
-    public function exportPdf(Request $request): View
+    // Menghasilkan file PDF A4 siap arsip/cetak menggunakan DomPDF.
+    public function exportPdf(Request $request): Response
     {
         ['start_date' => $startDate, 'end_date' => $endDate] = $this->validatedPeriod($request);
         $posDanaId = $request->input('pos_dana');
@@ -213,7 +282,8 @@ class FinancialReportController extends Controller
             ->where('status', 'approved')
             ->whereBetween('transaction_date', [$startDate, $endDate]);
 
-        if (!empty($posDanaId) && $posDanaId !== 'Semua') {
+        $filterByAllocation = !empty($posDanaId) && $posDanaId !== 'Semua';
+        if ($filterByAllocation) {
             $query->where('fund_allocation_id', $posDanaId);
         }
 
@@ -224,6 +294,9 @@ class FinancialReportController extends Controller
         $surplus = $totalIncome - $totalExpense;
 
         $endingBalance = $this->calculateEndingBalance($endDate, $posDanaId);
+        $posDanaName = $filterByAllocation
+            ? (FundAllocation::find($posDanaId)?->name ?? 'Pos Dana Terpilih')
+            : 'Semua Pos Dana';
 
         // Rekap per Kategori
         $categoriesBreakdown = [];
@@ -247,16 +320,19 @@ class FinancialReportController extends Controller
 
         usort($categoriesBreakdown, fn($a, $b) => $b['total'] <=> $a['total']);
 
-        return view('financial_reports.pdf', compact(
+        $fileName = "Laporan_Keuangan_NERAFIN_{$startDate}_{$endDate}.pdf";
+
+        return Pdf::loadView('financial_reports.pdf', compact(
             'startDate',
             'endDate',
+            'posDanaName',
             'transactions',
             'totalIncome',
             'totalExpense',
             'surplus',
             'endingBalance',
             'categoriesBreakdown'
-        ));
+        ))->setPaper('a4', 'portrait')->stream($fileName);
     }
 
     // Menghitung saldo kas global sampai tanggal akhir periode (null jika difilter per satu pos dana).

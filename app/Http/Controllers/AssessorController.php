@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Assessor;
 use App\Models\AssessorSaving;
+use App\Support\ExcelExport;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -109,42 +110,48 @@ class AssessorController extends Controller
         return redirect()->route('assessors.index')->with('success', "Asesor {$assessor->name} berhasil {$statusText}.");
     }
 
-    // Mengekspor daftar asesor beserta saldo tabungannya ke file CSV.
+    // Mengekspor daftar asesor beserta saldo tabungannya ke file Excel (.xlsx) berstandar korporat.
     public function export(Request $request): StreamedResponse
     {
-        $fileName = 'Data_Asesor_LSP_' . date('Ymd_His') . '.csv';
-
+        $fileName = 'Data_Asesor_NERAFIN_' . date('Ymd_His') . '.xlsx';
         $assessors = Assessor::with('savings')->orderBy('id')->get();
 
-        $headers = [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => "attachment; filename=\"{$fileName}\"",
-            'Pragma' => 'no-cache',
-            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
-            'Expires' => '0',
-        ];
+        $spreadsheet = ExcelExport::createSpreadsheet('Data Master Asesor', 'Data Asesor');
+        $sheet = $spreadsheet->getActiveSheet();
 
-        $callback = function () use ($assessors) {
-            $output = fopen('php://output', 'w');
-            // Tulis UTF-8 BOM agar karakter terbaca rapi saat dibuka di Excel
-            fprintf($output, chr(0xEF).chr(0xBB).chr(0xBF));
+        $headers = ['NO', 'KODE', 'NAMA ASESOR', 'NO. REGISTRASI', 'BIDANG KOMPETENSI', 'SALDO TABUNGAN', 'STATUS'];
+        $nextRow = ExcelExport::writeDocumentHeader($sheet, 'Data Master Asesor', [
+            'Total Asesor' => $assessors->count() . ' orang',
+            'Dicetak pada' => now()->format('d/m/Y H:i'),
+        ], count($headers));
 
-            fputcsv($output, ['KODE', 'NAMA ASESOR', 'NO. REGISTRASI', 'BIDANG KOMPETENSI', 'SALDO TABUNGAN', 'STATUS']);
+        $rows = [];
+        $totalBalance = 0.0;
 
-            foreach ($assessors as $a) {
-                fputcsv($output, [
-                    $a->formatted_code,
-                    $a->name,
-                    $a->no_registration ?? '-',
-                    $a->competency_field ?? '-',
-                    number_format($a->balance, 0, ',', '.'),
-                    $a->is_active ? 'Aktif' : 'Nonaktif',
-                ]);
-            }
+        foreach ($assessors as $idx => $a) {
+            $balance = (float) $a->balance;
+            $totalBalance += $balance;
 
-            fclose($output);
-        };
+            $rows[] = [
+                $idx + 1,
+                $a->formatted_code,
+                ExcelExport::cleanText($a->name),
+                ExcelExport::cleanText($a->no_registration),
+                ExcelExport::cleanText($a->competency_field),
+                $balance,
+                $a->is_active ? 'Aktif' : 'Nonaktif',
+            ];
+        }
 
-        return response()->stream($callback, 200, $headers);
+        ExcelExport::writeTable($sheet, $nextRow + 1, $headers, $rows, [
+            'centerCols' => [1, 2, 7],
+            'currencyCols' => [6],
+            'wrapCols' => [3, 5],
+            'summaryRows' => [
+                ['', '', '', '', 'TOTAL SALDO TABUNGAN', $totalBalance, ''],
+            ],
+        ]);
+
+        return ExcelExport::stream($spreadsheet, $fileName);
     }
 }

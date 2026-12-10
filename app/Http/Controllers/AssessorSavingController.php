@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Assessor;
 use App\Models\AssessorSaving;
+use App\Support\ExcelExport;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -104,49 +105,61 @@ class AssessorSavingController extends Controller
             ->with('success', $msg);
     }
 
-    // Mengekspor rekap tabungan asesor tahun terpilih ke file CSV.
+    // Mengekspor rekap tabungan asesor tahun terpilih ke file Excel (.xlsx) berstandar korporat.
     public function export(Request $request): StreamedResponse
     {
         $year = (int) $request->input('year', now()->year);
-        $fileName = "Rekap_Tabungan_Asesor_{$year}_" . date('Ymd_His') . '.csv';
+        $fileName = "Rekap_Tabungan_Asesor_{$year}_" . date('Ymd_His') . '.xlsx';
 
         $assessors = Assessor::with(['savings' => function ($q) use ($year) {
             $q->where('year', $year);
         }])->orderBy('id')->get();
 
-        $headers = [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => "attachment; filename=\"{$fileName}\"",
-            'Pragma' => 'no-cache',
-            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
-            'Expires' => '0',
-        ];
+        $spreadsheet = ExcelExport::createSpreadsheet("Rekap Tabungan Asesor {$year}", "Tabungan {$year}");
+        $sheet = $spreadsheet->getActiveSheet();
 
-        $callback = function () use ($assessors, $year) {
-            $output = fopen('php://output', 'w');
-            fprintf($output, chr(0xEF).chr(0xBB).chr(0xBF));
+        $headers = ['NO', 'KODE', 'NAMA ASESOR', 'TAHUN', 'TABUNGAN', 'PENGGUNAAN', 'SALDO AKHIR', 'STATUS'];
+        $nextRow = ExcelExport::writeDocumentHeader($sheet, "Rekap Tabungan Asesor Tahun {$year}", [
+            'Tahun Buku' => (string) $year,
+            'Dicetak pada' => now()->format('d/m/Y H:i'),
+        ], count($headers));
 
-            fputcsv($output, ['ASESOR', 'TAHUN', 'TABUNGAN', 'PENGGUNAAN', 'SALDO AKHIR', 'STATUS']);
+        $rows = [];
+        $totalSaved = 0.0;
+        $totalUsed = 0.0;
+        $totalBalance = 0.0;
 
-            foreach ($assessors as $a) {
-                $saving = $a->savings->first();
-                $saved = $saving ? (float) $saving->saved_amount : 0;
-                $used = $saving ? (float) $saving->used_amount : 0;
-                $balance = max(0, $saved - $used);
+        foreach ($assessors as $idx => $a) {
+            $saving = $a->savings->first();
+            $saved = $saving ? (float) $saving->saved_amount : 0.0;
+            $used = $saving ? (float) $saving->used_amount : 0.0;
+            $balance = max(0.0, $saved - $used);
 
-                fputcsv($output, [
-                    $a->name,
-                    $year,
-                    number_format($saved, 0, ',', '.'),
-                    number_format($used, 0, ',', '.'),
-                    number_format($balance, 0, ',', '.'),
-                    $a->is_active ? 'Aktif' : 'Nonaktif',
-                ]);
-            }
+            $totalSaved += $saved;
+            $totalUsed += $used;
+            $totalBalance += $balance;
 
-            fclose($output);
-        };
+            $rows[] = [
+                $idx + 1,
+                $a->formatted_code,
+                ExcelExport::cleanText($a->name),
+                $year,
+                $saved,
+                $used,
+                $balance,
+                $a->is_active ? 'Aktif' : 'Nonaktif',
+            ];
+        }
 
-        return response()->stream($callback, 200, $headers);
+        ExcelExport::writeTable($sheet, $nextRow + 1, $headers, $rows, [
+            'centerCols' => [1, 2, 4, 8],
+            'currencyCols' => [5, 6, 7],
+            'wrapCols' => [3],
+            'summaryRows' => [
+                ['', '', 'TOTAL KESELURUHAN', $year, $totalSaved, $totalUsed, $totalBalance, ''],
+            ],
+        ]);
+
+        return ExcelExport::stream($spreadsheet, $fileName);
     }
 }

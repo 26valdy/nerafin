@@ -602,35 +602,69 @@ class FinanceSystemTest extends TestCase
             ->assertViewHas('endingBalance', null);
     }
 
-    public function test_exports_return_successful_csv_streams(): void
+    public function test_exports_return_successful_excel_and_pdf_streams(): void
     {
-        // 1. Assessors export
+        $xlsxContentType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+        // 1. Assessors export (.xlsx)
         $response = $this->actingAs($this->bendahara)->get('/assessors-export');
         $response->assertStatus(200);
-        $response->assertHeader('content-type', 'text/csv; charset=UTF-8');
+        $response->assertHeader('content-type', $xlsxContentType);
+        $this->assertStringStartsWith('PK', $response->streamedContent());
 
-        // 2. Assessor savings export
+        // 2. Assessor savings export (.xlsx)
         $response = $this->actingAs($this->bendahara)->get('/assessor-savings-export?year=2026');
         $response->assertStatus(200);
-        $response->assertHeader('content-type', 'text/csv; charset=UTF-8');
+        $response->assertHeader('content-type', $xlsxContentType);
+        $this->assertStringStartsWith('PK', $response->streamedContent());
 
-        // 3. Transactions export
+        // 3. Transactions export (.xlsx)
         $response = $this->actingAs($this->bendahara)->get('/transactions-export');
         $response->assertStatus(200);
-        $response->assertHeader('content-type', 'text/csv; charset=UTF-8');
+        $response->assertHeader('content-type', $xlsxContentType);
+        $this->assertStringStartsWith('PK', $response->streamedContent());
 
-        // 4. Cash book export
+        // 4. Cash book export (.xlsx)
         $response = $this->actingAs($this->bendahara)->get('/cash-book/export?year=2026&month=9');
         $response->assertStatus(200);
-        $response->assertHeader('content-type', 'text/csv; charset=UTF-8');
+        $response->assertHeader('content-type', $xlsxContentType);
+        $this->assertStringStartsWith('PK', $response->streamedContent());
 
-        // 5. Financial report export excel
+        // 5. Financial report export excel (.xlsx)
         $response = $this->actingAs($this->bendahara)->get('/financial-reports/export-excel');
         $response->assertStatus(200);
-        $response->assertHeader('content-type', 'text/csv; charset=UTF-8');
+        $response->assertHeader('content-type', $xlsxContentType);
+        $this->assertStringStartsWith('PK', $response->streamedContent());
 
-        // 6. Financial report export pdf
+        // 6. Financial report export pdf (.pdf)
         $response = $this->actingAs($this->bendahara)->get('/financial-reports/export-pdf');
         $response->assertStatus(200);
+        $response->assertHeader('content-type', 'application/pdf');
+        $this->assertStringStartsWith('%PDF-', $response->getContent());
+    }
+
+    public function test_status_change_is_logged_by_database_trigger(): void
+    {
+        $transaction = Transaction::create([
+            'transaction_date' => '2026-09-25',
+            'type' => 'Pengeluaran',
+            'description' => 'Uji trigger status',
+            'amount' => 1000,
+            'category_id' => $this->categoryExpense->id,
+            'created_by' => $this->bendahara->id,
+            'status' => 'pending',
+        ]);
+
+        // Update langsung ke database agar test memastikan trigger DB yang bekerja.
+        Transaction::whereKey($transaction->id)->update([
+            'status' => 'approved',
+        ]);
+
+        $this->assertDatabaseHas('transaction_status_logs', [
+            'transaction_id' => $transaction->id,
+            'transaction_code' => $transaction->transaction_code,
+            'old_status' => 'pending',
+            'new_status' => 'approved',
+        ]);
     }
 }

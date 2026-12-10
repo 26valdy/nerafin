@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\FundAllocation;
 use App\Models\OpeningBalance;
 use App\Models\Transaction;
+use App\Support\ExcelExport;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -124,7 +125,7 @@ class CashBookController extends Controller
         ));
     }
 
-    // Mengekspor buku kas periode terpilih ke format CSV dengan perhitungan saldo berjalan.
+    // Mengekspor buku kas periode terpilih ke format Excel (.xlsx) dengan saldo berjalan numerik.
     public function export(Request $request): StreamedResponse
     {
         $validated = $request->validate([
@@ -139,6 +140,7 @@ class CashBookController extends Controller
 
         $startDate = Carbon::create($year, $month, 1)->startOfMonth()->toDateString();
         $endDate = Carbon::create($year, $month, 1)->endOfMonth()->toDateString();
+        $monthName = Carbon::create($year, $month, 1)->locale('id')->translatedFormat('F');
 
         $openingBalance = OpeningBalance::where('year', $year)->first();
         $yearlyInitial = $openingBalance ? (float) $openingBalance->amount : 0.0;
@@ -168,53 +170,67 @@ class CashBookController extends Controller
         }
 
         $transactions = $query->orderBy('transaction_date')->orderBy('id')->get();
+        $posDanaName = $filterPosDana
+            ? (FundAllocation::find($posDanaId)?->name ?? 'Pos Dana Terpilih')
+            : 'Semua Pos Dana';
 
-        $fileName = "Buku_Kas_{$year}_{$month}_" . date('Ymd_His') . '.csv';
+        $fileName = "Buku_Kas_{$year}_{$month}_" . date('Ymd_His') . '.xlsx';
+        $spreadsheet = ExcelExport::createSpreadsheet("Buku Kas {$monthName} {$year}", "Buku Kas {$monthName}");
+        $sheet = $spreadsheet->getActiveSheet();
 
-        $headers = [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => "attachment; filename=\"{$fileName}\"",
-            'Pragma' => 'no-cache',
-            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
-            'Expires' => '0',
+        $headers = ['NO', 'TANGGAL', 'REFERENSI', 'KETERANGAN', 'POS DANA', 'PENERIMAAN', 'PENGELUARAN', 'SALDO'];
+        $nextRow = ExcelExport::writeDocumentHeader($sheet, 'Buku Kas Umum', [
+            'Periode' => "{$monthName} {$year}",
+            'Pos Dana' => $posDanaName,
+            'Dicetak pada' => now()->format('d/m/Y H:i'),
+        ], count($headers));
+
+        $rows = [
+            [
+                1,
+                Carbon::parse($startDate)->format('d/m/Y'),
+                'SALDO-AWAL',
+                "Saldo awal {$monthName} {$year}",
+                'Saldo Awal',
+                0.0,
+                0.0,
+                $runningBalance,
+            ],
         ];
 
-        $callback = function () use ($transactions, $runningBalance, $startDate, $month, $year) {
-            $output = fopen('php://output', 'w');
-            fprintf($output, chr(0xEF).chr(0xBB).chr(0xBF));
+        $no = 2;
+        $totalIncome = 0.0;
+        $totalExpense = 0.0;
 
-            fputcsv($output, ['TANGGAL', 'REFERENSI', 'KETERANGAN', 'PENERIMAAN', 'PENGELUARAN', 'SALDO', 'POS DANA']);
+        foreach ($transactions as $t) {
+            $income = $t->type === 'Penerimaan' ? (float) $t->amount : 0.0;
+            $expense = $t->type === 'Pengeluaran' ? (float) $t->amount : 0.0;
 
-            fputcsv($output, [
-                Carbon::parse($startDate)->format('d M Y'),
-                'SALDO-AWAL',
-                "Saldo awal {$month}/{$year}",
-                '-',
-                '-',
-                number_format($runningBalance, 0, ',', '.'),
-                'Saldo Awal',
-            ]);
+            $totalIncome += $income;
+            $totalExpense += $expense;
+            $runningBalance += ($income - $expense);
 
-            foreach ($transactions as $t) {
-                $income = $t->type === 'Penerimaan' ? (float) $t->amount : 0;
-                $expense = $t->type === 'Pengeluaran' ? (float) $t->amount : 0;
+            $rows[] = [
+                $no++,
+                $t->transaction_date->format('d/m/Y'),
+                $t->transaction_code,
+                ExcelExport::cleanText($t->description),
+                ExcelExport::cleanText($t->fundAllocation?->name, 'Operasional'),
+                $income,
+                $expense,
+                $runningBalance,
+            ];
+        }
 
-                $runningBalance += ($income - $expense);
+        ExcelExport::writeTable($sheet, $nextRow + 1, $headers, $rows, [
+            'centerCols' => [1, 2, 3],
+            'currencyCols' => [6, 7, 8],
+            'wrapCols' => [4],
+            'summaryRows' => [
+                ['', '', '', 'TOTAL MUTASI & SALDO AKHIR', '', $totalIncome, $totalExpense, $runningBalance],
+            ],
+        ]);
 
-                fputcsv($output, [
-                    $t->transaction_date->format('d M Y'),
-                    $t->transaction_code,
-                    $t->description,
-                    $income > 0 ? number_format($income, 0, ',', '.') : '-',
-                    $expense > 0 ? number_format($expense, 0, ',', '.') : '-',
-                    number_format($runningBalance, 0, ',', '.'),
-                    $t->fundAllocation?->name ?? 'Operasional LSP',
-                ]);
-            }
-
-            fclose($output);
-        };
-
-        return response()->stream($callback, 200, $headers);
+        return ExcelExport::stream($spreadsheet, $fileName);
     }
 }

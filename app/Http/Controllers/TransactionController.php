@@ -7,6 +7,7 @@ use App\Models\AssessorSaving;
 use App\Models\Category;
 use App\Models\FundAllocation;
 use App\Models\Transaction;
+use App\Support\ExcelExport;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -234,10 +235,10 @@ class TransactionController extends Controller
         return Storage::disk('local')->download($path);
     }
 
-    // Mengekspor daftar transaksi terfilter ke format CSV (UTF-8 BOM agar rapi di Excel).
+    // Mengekspor daftar transaksi terfilter ke format Excel (.xlsx) berstandar korporat.
     public function export(Request $request): StreamedResponse
     {
-        $fileName = 'Riwayat_Transaksi_LSP_' . date('Ymd_His') . '.csv';
+        $fileName = 'Riwayat_Transaksi_NERAFIN_' . date('Ymd_His') . '.xlsx';
 
         $query = Transaction::with(['category', 'fundAllocation', 'assessor', 'creator']);
 
@@ -269,37 +270,55 @@ class TransactionController extends Controller
         }
 
         $transactions = $query->orderByDesc('transaction_date')->orderByDesc('id')->get();
+        $typeLabel = $request->input('type') ?: 'Semua jenis';
+        $statusLabel = $request->input('status') ?: 'Semua status';
+        $periodLabel = $request->input('period') ?: 'Semua periode';
 
-        $headers = [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => "attachment; filename=\"{$fileName}\"",
-            'Pragma' => 'no-cache',
-            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
-            'Expires' => '0',
-        ];
+        $spreadsheet = ExcelExport::createSpreadsheet('Riwayat Transaksi Keuangan', 'Riwayat Transaksi');
+        $sheet = $spreadsheet->getActiveSheet();
 
-        $callback = function () use ($transactions) {
-            $output = fopen('php://output', 'w');
-            fprintf($output, chr(0xEF).chr(0xBB).chr(0xBF));
+        $headers = ['NO', 'ID TRANSAKSI', 'TANGGAL', 'JENIS', 'KATEGORI', 'POS DANA', 'JUMLAH', 'STATUS', 'KETERANGAN'];
+        $nextRow = ExcelExport::writeDocumentHeader($sheet, 'Riwayat Transaksi Keuangan', [
+            'Filter' => "Jenis: {$typeLabel} | Status: {$statusLabel} | Periode: {$periodLabel}",
+            'Dicetak pada' => now()->format('d/m/Y H:i'),
+        ], count($headers));
 
-            fputcsv($output, ['ID TRANSAKSI', 'TANGGAL', 'JENIS', 'KATEGORI', 'POS DANA', 'JUMLAH', 'STATUS', 'KETERANGAN']);
+        $rows = [];
+        $totalIncome = 0.0;
+        $totalExpense = 0.0;
 
-            foreach ($transactions as $t) {
-                fputcsv($output, [
-                    $t->transaction_code,
-                    $t->transaction_date->format('d M Y'),
-                    $t->type,
-                    $t->category?->name ?? '-',
-                    $t->fundAllocation?->name ?? '-',
-                    number_format($t->amount, 0, ',', '.'),
-                    ucfirst($t->status),
-                    $t->description,
-                ]);
+        foreach ($transactions as $idx => $t) {
+            $amount = (float) $t->amount;
+            if ($t->type === 'Penerimaan') {
+                $totalIncome += $amount;
+            } else {
+                $totalExpense += $amount;
             }
 
-            fclose($output);
-        };
+            $rows[] = [
+                $idx + 1,
+                $t->transaction_code,
+                $t->transaction_date->format('d/m/Y'),
+                $t->type,
+                ExcelExport::cleanText($t->category?->name),
+                ExcelExport::cleanText($t->fundAllocation?->name),
+                $amount,
+                ucfirst($t->status),
+                ExcelExport::cleanText($t->description),
+            ];
+        }
 
-        return response()->stream($callback, 200, $headers);
+        ExcelExport::writeTable($sheet, $nextRow + 1, $headers, $rows, [
+            'centerCols' => [1, 2, 3, 4, 8],
+            'currencyCols' => [7],
+            'wrapCols' => [9],
+            'summaryRows' => [
+                ['', '', '', '', '', 'TOTAL PENERIMAAN', $totalIncome, '', ''],
+                ['', '', '', '', '', 'TOTAL PENGELUARAN', $totalExpense, '', ''],
+                ['', '', '', '', '', 'SELISIH BERSIH', $totalIncome - $totalExpense, '', ''],
+            ],
+        ]);
+
+        return ExcelExport::stream($spreadsheet, $fileName);
     }
 }

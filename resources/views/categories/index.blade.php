@@ -17,8 +17,7 @@
             <button
                 type="button"
                 onclick="document.getElementById('modalTambahKategori').classList.remove('hidden')"
-                class="inline-flex items-center gap-2 px-4 py-2.5 bg-teal hover:bg-teal-dark text-white rounded-xl text-xs font-semibold shadow-xs transition-colors"
-            >
+                class="inline-flex items-center gap-2 px-4 py-2.5 bg-teal hover:bg-teal-dark text-white rounded-xl text-xs font-semibold shadow-xs transition-colors">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                 </svg>
@@ -73,8 +72,7 @@
                 <select
                     name="type"
                     onchange="this.form.submit()"
-                    class="px-3 py-2 bg-white border border-lspgray-border rounded-xl text-xs text-lspgray-text focus:outline-none focus:border-teal"
-                >
+                    class="px-3 py-2 bg-white border border-lspgray-border rounded-xl text-xs text-lspgray-text focus:outline-none focus:border-teal">
                     <option value="Semua" {{ request('type') == 'Semua' ? 'selected' : '' }}>Semua Jenis</option>
                     <option value="Penerimaan" {{ request('type') == 'Penerimaan' ? 'selected' : '' }}>Penerimaan</option>
                     <option value="Pengeluaran" {{ request('type') == 'Pengeluaran' ? 'selected' : '' }}>Pengeluaran</option>
@@ -86,8 +84,7 @@
                         name="search"
                         value="{{ request('search') }}"
                         placeholder="Cari..."
-                        class="pl-8 pr-3 py-2 bg-white border border-lspgray-border rounded-xl text-xs text-lspgray-text placeholder-lspgray-muted focus:outline-none focus:border-teal"
-                    >
+                        class="pl-8 pr-3 py-2 bg-white border border-lspgray-border rounded-xl text-xs text-lspgray-text placeholder-lspgray-muted focus:outline-none focus:border-teal">
                     <svg class="w-3.5 h-3.5 text-lspgray-muted absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                     </svg>
@@ -109,64 +106,73 @@
                 </thead>
                 <tbody class="divide-y divide-lspgray-border/60">
                     @forelse($categories as $c)
-                        <tr class="hover:bg-lspgray-bg/50 transition-colors">
-                            <td class="py-3.5 px-3 font-semibold text-lspgray-text whitespace-nowrap">{{ $c->formatted_code }}</td>
-                            <td class="py-3.5 px-3 whitespace-nowrap">
-                                @if($c->type === 'Penerimaan')
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-lspgreen-soft text-lspgreen">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-lspgreen"></span>
-                                        Penerimaan
-                                    </span>
-                                @else
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-lspred-soft text-lspred">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-lspred"></span>
-                                        Pengeluaran
-                                    </span>
-                                @endif
-                            </td>
-                            <td class="py-3.5 px-3 font-medium text-lspgray-text">{{ $c->name }}</td>
-                            <td class="py-3.5 px-3 text-lspgray-soft">{{ $c->description ?? '-' }}</td>
-                            <td class="py-3.5 px-3 text-center whitespace-nowrap">
-                                @if($c->is_active)
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-lspgreen-soft text-lspgreen">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-lspgreen"></span>
-                                        Aktif
-                                    </span>
-                                @else
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-500">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span>
-                                        Nonaktif
-                                    </span>
-                                @endif
-                            </td>
-                            <td class="py-3.5 px-3 text-center whitespace-nowrap">
-                                <div class="flex items-center justify-center gap-2">
-                                    <button
-                                        type="button"
-                                        class="js-edit-category text-teal hover:underline font-semibold"
-                                        data-id="{{ $c->id }}"
-                                        data-type="{{ $c->type }}"
-                                        data-name="{{ $c->name }}"
-                                        data-description="{{ $c->description }}"
-                                        data-is-active="{{ $c->is_active ? 1 : 0 }}"
-                                    >
-                                        Edit
+                    <tr class="hover:bg-lspgray-bg/50 transition-colors">
+                        <td class="py-3.5 px-3 font-semibold text-lspgray-text whitespace-nowrap">{{ $c->formatted_code }}</td>
+                        <td class="py-3.5 px-3 whitespace-nowrap">
+                            @if($c->type === 'Penerimaan')
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-lspgreen-soft text-lspgreen">
+                                <span class="w-1.5 h-1.5 rounded-full bg-lspgreen"></span>
+                                Penerimaan
+                            </span>
+                            @else
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-lspred-soft text-lspred">
+                                <span class="w-1.5 h-1.5 rounded-full bg-lspred"></span>
+                                Pengeluaran
+                            </span>
+                            @endif
+                        </td>
+                        <td class="py-3.5 px-3 font-medium text-lspgray-text">{{ $c->name }}</td>
+                        <td class="py-3.5 px-3 text-lspgray-soft">{{ $c->description ?? '-' }}</td>
+                        <td class="py-3.5 px-3 text-center whitespace-nowrap">
+                            @if($c->is_active)
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-lspgreen-soft text-lspgreen">
+                                <span class="w-1.5 h-1.5 rounded-full bg-lspgreen"></span>
+                                Aktif
+                            </span>
+                            @else
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-500">
+                                <span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span>
+                                Nonaktif
+                            </span>
+                            @endif
+                        </td>
+                        <td class="py-3.5 px-3 text-center whitespace-nowrap">
+                            <div class="flex items-center justify-center gap-2">
+
+                                {{-- Tombol ini membuka modal edit dan mengirimkan seluruh data kategori --}}
+                                <button
+                                    type="button"
+                                    class="js-edit-category text-teal hover:underline font-semibold"
+                                    data-id="{{ $c->id }}"
+                                    data-code="{{ $c->code }}"
+                                    data-type="{{ $c->type }}"
+                                    data-name="{{ $c->name }}"
+                                    data-description="{{ $c->description }}"
+                                    data-is-active="{{ $c->is_active ? '1' : '0' }}">
+                                    Edit
+                                </button>
+
+                                <span class="text-lspgray-muted">|</span>
+
+                                {{-- Form PATCH dipakai untuk mengubah status aktif atau nonaktif kategori --}}
+                                <form
+                                    method="POST"
+                                    action="{{ route('categories.toggle', ['category' => $c->id]) }}"
+                                    class="inline js-toggle-category">
+                                    @csrf
+                                    @method('PATCH')
+
+                                    <button type="submit" class="text-lspgray-soft hover:text-lspgray-text font-medium">
+                                        {{ $c->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
                                     </button>
-                                    <span class="text-lspgray-muted">|</span>
-                                    <form method="POST" action="{{ route('categories.toggle', $c) }}" class="inline">
-                                        @csrf
-                                        @method('PATCH')
-                                        <button type="submit" class="text-lspgray-soft hover:text-lspgray-text font-medium">
-                                            {{ $c->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
-                                        </button>
-                                    </form>
-                                </div>
-                            </td>
-                        </tr>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
                     @empty
-                        <tr>
-                            <td colspan="6" class="py-6 text-center text-lspgray-muted">Belum ada data kategori.</td>
-                        </tr>
+                    <tr>
+                        <td colspan="6" class="py-6 text-center text-lspgray-muted">Belum ada data kategori.</td>
+                    </tr>
                     @endforelse
                 </tbody>
             </table>
@@ -240,6 +246,16 @@
                     <option value="Pengeluaran">Pengeluaran</option>
                 </select>
             </div>
+            {{-- Field kode kategori untuk mengedit data kategori --}}
+            <div>
+                <label class="block text-xs font-semibold text-lspgray-text mb-1.5">Kode Kategori</label>
+                <input
+                    type="text"
+                    id="edit_code"
+                    name="code"
+                    maxlength="50"
+                    class="w-full px-3 py-2 bg-white border border-lspgray-border rounded-xl text-xs focus:outline-none focus:border-teal">
+            </div>
             <div>
                 <label class="block text-xs font-semibold text-lspgray-text mb-1.5">Nama Kategori *</label>
                 <input type="text" id="edit_name" name="name" class="w-full px-3 py-2 bg-white border border-lspgray-border rounded-xl text-xs focus:outline-none focus:border-teal" required>
@@ -264,21 +280,37 @@
 </div>
 @endsection
 
-@stack('scripts')
-<script>
-    document.querySelectorAll('.js-edit-category').forEach(function(button) {
-        button.addEventListener('click', function() {
-            openEditCategoryModal(this.dataset);
-        });
-    });
+{{-- Memuat JavaScript pada posisi stack scripts milik layout agar event tombol Edit dijalankan --}}
+@push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Mengisi dan membuka modal edit kategori berdasarkan tombol Edit yang diklik.
+            document.querySelectorAll('.js-edit-category').forEach(function(button) {
+                button.addEventListener('click', function() {
+                    const modal = document.getElementById('modalEditKategori');
+                    const form = document.getElementById('formEditKategori');
 
-    function openEditCategoryModal(data) {
-        const form = document.getElementById('formEditKategori');
-        form.action = '/categories/' + data.id;
-        document.getElementById('edit_type').value = data.type;
-        document.getElementById('edit_name').value = data.name || '';
-        document.getElementById('edit_description').value = data.description || '';
-        document.getElementById('edit_is_active').value = data.isActive === '1' ? '1' : '0';
-        document.getElementById('modalEditKategori').classList.remove('hidden');
-    }
-</script>
+                    // Mengubah action form supaya mengarah ke kategori yang dipilih.
+                    form.action = '/categories/' + button.dataset.id;
+
+                    document.getElementById('edit_code').value = button.dataset.code || '';
+                    document.getElementById('edit_type').value = button.dataset.type || 'Penerimaan';
+                    document.getElementById('edit_name').value = button.dataset.name || '';
+                    document.getElementById('edit_description').value = button.dataset.description || '';
+                    document.getElementById('edit_is_active').value =
+                        button.dataset.isActive === '1' ? '1' : '0';
+
+                    modal.classList.remove('hidden');
+                });
+            });
+        });
+
+        // Memastikan form toggle status tetap dapat dikirim meskipun modal atau halaman dirender ulang.
+        document.querySelectorAll('.js-toggle-category').forEach(function(form) {
+            form.addEventListener('submit', function() {
+                const button = form.querySelector('button[type="submit"]');
+                button.disabled = true;
+            });
+        });
+    </script>
+@endpush

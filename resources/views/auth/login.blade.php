@@ -109,8 +109,8 @@
                             type="email"
                             name="email"
                             id="email"
-                            value="{{ old('email', 'bendahara@lsp-nusantara.id') }}"
-                            placeholder="nama@lsp-nusantara.id"
+                            value="{{ old('email', 'bendahara@nerafin.id') }}"
+                            placeholder="nama@nerafin.id"
                             class="w-full pl-10 pr-4 py-2.5 bg-white border {{ $errors->has('email') ? 'border-lspred focus:border-lspred focus:ring-lspred/20' : 'border-lspgray-border focus:border-teal focus:ring-teal/20' }} rounded-xl text-sm text-lspgray-text placeholder-lspgray-muted focus:outline-none focus:ring-2 transition-colors"
                             required
                         >
