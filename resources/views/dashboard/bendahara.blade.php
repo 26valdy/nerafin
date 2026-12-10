@@ -92,6 +92,59 @@
         </div>
     </div>
 
+    {{-- Membuat pie chart perbandingan penerimaan dan pengeluaran bulan berjalan. --}}
+    @php
+    $monthTotal = $monthIncome + $monthExpense;
+    $incomePercent = $monthTotal > 0 ? round(($monthIncome / $monthTotal) * 100, 1) : 0;
+    $expensePercent = $monthTotal > 0 ? round(($monthExpense / $monthTotal) * 100, 1) : 0;
+    $pieStyle = $monthTotal > 0
+    ? 'conic-gradient(#0d9488 0% ' . $incomePercent . '%, #a45e22 ' . $incomePercent . '% 100%)'
+    : '#e5e7eb';
+    @endphp
+
+    <div class="bg-white rounded-2xl border border-lspgray-border p-6 shadow-xs">
+        <div class="mb-5">
+            <h2 class="text-sm font-bold text-lspgray-text">Penerimaan dan pengeluaran bulan ini</h2>
+            <p class="text-xs text-lspgray-muted mt-0.5">Realisasi {{ $monthName }} {{ $year }}</p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center gap-6">
+            <div
+                class="w-40 h-40 rounded-full shrink-0"
+                role="img"
+                aria-label="Pie chart penerimaan dan pengeluaran bulan ini"
+                style="background: {{ $pieStyle }};"></div>
+
+            <div class="w-full space-y-4">
+                <div class="flex items-start justify-between gap-4">
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-teal shrink-0"></span>
+                        <span class="text-xs text-lspgray-soft">Penerimaan</span>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs font-semibold text-lspgray-text">
+                            Rp {{ number_format($monthIncome, 0, ',', '.') }}
+                        </p>
+                        <p class="text-[11px] text-lspgray-muted">{{ $incomePercent }}%</p>
+                    </div>
+                </div>
+
+                <div class="flex items-start justify-between gap-4">
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-[#a45e22] shrink-0"></span>
+                        <span class="text-xs text-lspgray-soft">Pengeluaran</span>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs font-semibold text-lspgray-text">
+                            Rp {{ number_format($monthExpense, 0, ',', '.') }}
+                        </p>
+                        <p class="text-[11px] text-lspgray-muted">{{ $expensePercent }}%</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Main Content 2-Column Grid -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- Transaksi Terbaru Table (8 Cols) -->
@@ -120,37 +173,37 @@
                     </thead>
                     <tbody class="divide-y divide-lspgray-border/60">
                         @forelse($recentTransactions as $t)
-                            <tr class="hover:bg-lspgray-bg/50 transition-colors">
-                                <td class="py-3 px-2 font-semibold text-lspgray-text whitespace-nowrap">{{ $t->transaction_code }}</td>
-                                <td class="py-3 px-2 text-lspgray-soft whitespace-nowrap">{{ $t->transaction_date->format('d M Y') }}</td>
-                                <td class="py-3 px-2 text-lspgray-soft">{{ $t->type }}</td>
-                                <td class="py-3 px-2 text-lspgray-soft font-medium">{{ $t->category?->name ?? '-' }}</td>
-                                <td class="py-3 px-2 text-right font-semibold text-lspgray-text whitespace-nowrap">
-                                    Rp {{ number_format($t->amount, 0, ',', '.') }}
-                                </td>
-                                <td class="py-3 px-2 text-center whitespace-nowrap">
-                                    @if($t->isApproved())
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-lspgreen-soft text-lspgreen">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-lspgreen"></span>
-                                            Approved
-                                        </span>
-                                    @elseif($t->isPending())
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-lspyellow-soft text-lspyellow">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-lspyellow"></span>
-                                            Pending
-                                        </span>
-                                    @else
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-lspred-soft text-lspred">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-lspred"></span>
-                                            Rejected
-                                        </span>
-                                    @endif
-                                </td>
-                            </tr>
+                        <tr class="hover:bg-lspgray-bg/50 transition-colors">
+                            <td class="py-3 px-2 font-semibold text-lspgray-text whitespace-nowrap">{{ $t->transaction_code }}</td>
+                            <td class="py-3 px-2 text-lspgray-soft whitespace-nowrap">{{ $t->transaction_date->format('d M Y') }}</td>
+                            <td class="py-3 px-2 text-lspgray-soft">{{ $t->type }}</td>
+                            <td class="py-3 px-2 text-lspgray-soft font-medium">{{ $t->category?->name ?? '-' }}</td>
+                            <td class="py-3 px-2 text-right font-semibold text-lspgray-text whitespace-nowrap">
+                                Rp {{ number_format($t->amount, 0, ',', '.') }}
+                            </td>
+                            <td class="py-3 px-2 text-center whitespace-nowrap">
+                                @if($t->isApproved())
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-lspgreen-soft text-lspgreen">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-lspgreen"></span>
+                                    Approved
+                                </span>
+                                @elseif($t->isPending())
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-lspyellow-soft text-lspyellow">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-lspyellow"></span>
+                                    Pending
+                                </span>
+                                @else
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-lspred-soft text-lspred">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-lspred"></span>
+                                    Rejected
+                                </span>
+                                @endif
+                            </td>
+                        </tr>
                         @empty
-                            <tr>
-                                <td colspan="6" class="py-6 text-center text-lspgray-muted">Belum ada transaksi.</td>
-                            </tr>
+                        <tr>
+                            <td colspan="6" class="py-6 text-center text-lspgray-muted">Belum ada transaksi.</td>
+                        </tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -166,21 +219,21 @@
 
                 <div class="mt-5 space-y-4">
                     @forelse($allocations as $al)
-                        @php
-                            $spent = $al->spent_amount;
-                            $pct = $al->percentage_used;
-                        @endphp
-                        <div>
-                            <div class="flex items-center justify-between text-xs mb-1.5">
-                                <span class="font-medium text-lspgray-text">{{ $al->name }}</span>
-                                <span class="text-lspgray-soft font-semibold">Rp {{ number_format($spent / 1000000, 1, ',', '.') }} jt</span>
-                            </div>
-                            <div class="w-full h-2 rounded-full bg-lspgray-bg overflow-hidden">
-                                <div class="h-full bg-teal rounded-full" style="width: {{ $pct }}%"></div>
-                            </div>
+                    @php
+                    $spent = $al->spent_amount;
+                    $pct = $al->percentage_used;
+                    @endphp
+                    <div>
+                        <div class="flex items-center justify-between text-xs mb-1.5">
+                            <span class="font-medium text-lspgray-text">{{ $al->name }}</span>
+                            <span class="text-lspgray-soft font-semibold">Rp {{ number_format($spent / 1000000, 1, ',', '.') }} jt</span>
                         </div>
+                        <div class="w-full h-2 rounded-full bg-lspgray-bg overflow-hidden">
+                            <div class="h-full bg-teal rounded-full" style="width: {{ $pct }}%"></div>
+                        </div>
+                    </div>
                     @empty
-                        <p class="text-xs text-lspgray-muted">Belum ada data alokasi dana.</p>
+                    <p class="text-xs text-lspgray-muted">Belum ada data alokasi dana.</p>
                     @endforelse
                 </div>
             </div>

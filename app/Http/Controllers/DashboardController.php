@@ -88,6 +88,8 @@ class DashboardController extends Controller
         $currentDate = now();
         $year = $currentDate->year;
         $today = $currentDate->toDateString();
+        // Menentukan bulan berjalan untuk menghitung penerimaan dan pengeluaran bulanan.
+        $currentMonth = $currentDate->month;
         $monthName = $currentDate->copy()->locale('id')->translatedFormat('F');
 
         // Saldo awal tahun berjalan
@@ -104,6 +106,21 @@ class DashboardController extends Controller
         $ytdExpense = (float) Transaction::where('status', 'approved')
             ->where('type', 'Pengeluaran')
             ->whereYear('transaction_date', $year)
+            ->whereDate('transaction_date', '<=', $today)
+            ->sum('amount');
+
+        // Menghitung penerimaan dan pengeluaran yang sudah disetujui pada bulan berjalan.
+        $monthIncome = (float) Transaction::where('status', 'approved')
+            ->where('type', 'Penerimaan')
+            ->whereYear('transaction_date', $year)
+            ->whereMonth('transaction_date', $currentMonth)
+            ->whereDate('transaction_date', '<=', $today)
+            ->sum('amount');
+
+        $monthExpense = (float) Transaction::where('status', 'approved')
+            ->where('type', 'Pengeluaran')
+            ->whereYear('transaction_date', $year)
+            ->whereMonth('transaction_date', $currentMonth)
             ->whereDate('transaction_date', '<=', $today)
             ->sum('amount');
 
@@ -143,7 +160,10 @@ class DashboardController extends Controller
             'expenseRatio',
             'recentDecisions',
             'year',
-            'monthName'
+            'monthName',
+            // Mengirim total transaksi bulanan ke tampilan dashboard Ketua.
+            'monthIncome',
+            'monthExpense',
         ));
     }
 }
