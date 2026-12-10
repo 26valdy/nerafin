@@ -1,6 +1,7 @@
 {{-- Layout utama aplikasi terautentikasi: memuat sidebar navigasi sesuai role, top header, flash alert, dan konten halaman --}}
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -59,12 +60,18 @@
     </script>
 
     <style>
-        body { font-family: 'Inter', sans-serif; }
-        [x-cloak] { display: none !important; }
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        [x-cloak] {
+            display: none !important;
+        }
     </style>
 
     @stack('styles')
 </head>
+
 <body class="bg-lspgray-bg text-lspgray-text min-h-screen antialiased flex flex-col">
     <div class="flex min-h-screen">
         {{-- Sidebar navigasi dinamis berdasarkan role (Bendahara / Ketua) --}}
@@ -86,101 +93,101 @@
                 <!-- Navigation Links -->
                 <div class="px-4 py-2">
                     @auth
-                        @if(Auth::user()->isBendahara())
-                            <p class="text-[11px] font-semibold text-[#8d9bb0] uppercase tracking-wider px-3 mb-2">Menu Bendahara</p>
-                            <nav class="space-y-1">
-                                <!-- Dashboard -->
-                                <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('dashboard') ? 'bg-navy-soft text-white' : 'text-[#8d9bb0] hover:text-white hover:bg-navy-dark' }}">
-                                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
-                                    </svg>
-                                    <span>Dashboard</span>
-                                </a>
+                    @if(Auth::user()->isBendahara())
+                    <p class="text-[11px] font-semibold text-[#8d9bb0] uppercase tracking-wider px-3 mb-2">Menu Bendahara</p>
+                    <nav class="space-y-1">
+                        <!-- Dashboard -->
+                        <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('dashboard') ? 'bg-navy-soft text-white' : 'text-[#8d9bb0] hover:text-white hover:bg-navy-dark' }}">
+                            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+                            </svg>
+                            <span>Dashboard</span>
+                        </a>
 
-                                <!-- Master -->
-                                <a href="{{ route('categories.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('categories.*') || request()->routeIs('assessors.*') || request()->routeIs('fund-allocations.*') ? 'bg-navy-soft text-white' : 'text-[#8d9bb0] hover:text-white hover:bg-navy-dark' }}">
-                                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2 1.5 3 3.5 3h9c2 0 3.5-1 3.5-3V7c0-2-1.5-3-3.5-3h-9C5.5 4 4 5 4 7zm0 5h16M9 4v16"></path>
-                                    </svg>
-                                    <span>Master</span>
-                                </a>
+                        <!-- Master -->
+                        <a href="{{ route('categories.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('categories.*') || request()->routeIs('assessors.*') || request()->routeIs('fund-allocations.*') ? 'bg-navy-soft text-white' : 'text-[#8d9bb0] hover:text-white hover:bg-navy-dark' }}">
+                            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2 1.5 3 3.5 3h9c2 0 3.5-1 3.5-3V7c0-2-1.5-3-3.5-3h-9C5.5 4 4 5 4 7zm0 5h16M9 4v16"></path>
+                            </svg>
+                            <span>Master</span>
+                        </a>
 
-                                <!-- Transaksi -->
-                                <a href="{{ route('transactions.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('transactions.*') ? 'bg-navy-soft text-white' : 'text-[#8d9bb0] hover:text-white hover:bg-navy-dark' }}">
-                                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
-                                    </svg>
-                                    <span>Transaksi</span>
-                                </a>
+                        <!-- Transaksi -->
+                        <a href="{{ route('transactions.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('transactions.*') ? 'bg-navy-soft text-white' : 'text-[#8d9bb0] hover:text-white hover:bg-navy-dark' }}">
+                            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
+                            </svg>
+                            <span>Transaksi</span>
+                        </a>
 
-                                <!-- Tabungan Asesor -->
-                                <a href="{{ route('assessor-savings.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('assessor-savings.*') ? 'bg-navy-soft text-white' : 'text-[#8d9bb0] hover:text-white hover:bg-navy-dark' }}">
-                                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path>
-                                    </svg>
-                                    <span>Tabungan Asesor</span>
-                                </a>
+                        <!-- Tabungan Asesor -->
+                        <a href="{{ route('assessor-savings.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('assessor-savings.*') ? 'bg-navy-soft text-white' : 'text-[#8d9bb0] hover:text-white hover:bg-navy-dark' }}">
+                            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                            </svg>
+                            <span>Tabungan Asesor</span>
+                        </a>
 
-                                <!-- Buku Kas -->
-                                <a href="{{ route('cash-book.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('cash-book.*') ? 'bg-navy-soft text-white' : 'text-[#8d9bb0] hover:text-white hover:bg-navy-dark' }}">
-                                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
-                                    </svg>
-                                    <span>Buku Kas</span>
-                                </a>
+                        <!-- Buku Kas -->
+                        <a href="{{ route('cash-book.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('cash-book.*') ? 'bg-navy-soft text-white' : 'text-[#8d9bb0] hover:text-white hover:bg-navy-dark' }}">
+                            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                            </svg>
+                            <span>Buku Kas</span>
+                        </a>
 
-                                <!-- Laporan -->
-                                <a href="{{ route('financial-reports.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('financial-reports.*') ? 'bg-navy-soft text-white' : 'text-[#8d9bb0] hover:text-white hover:bg-navy-dark' }}">
-                                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
-                                    </svg>
-                                    <span>Laporan</span>
-                                </a>
-                            </nav>
-                        @elseif(Auth::user()->isKetua())
-                            <p class="text-[11px] font-semibold text-[#8d9bb0] uppercase tracking-wider px-3 mb-2">Menu Ketua</p>
-                            <nav class="space-y-1">
-                                <!-- Dashboard -->
-                                <a href="{{ route('ketua.dashboard') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('ketua.dashboard') ? 'bg-navy-soft text-white' : 'text-[#8d9bb0] hover:text-white hover:bg-navy-dark' }}">
-                                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
-                                    </svg>
-                                    <span>Dashboard</span>
-                                </a>
+                        <!-- Laporan -->
+                        <a href="{{ route('financial-reports.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('financial-reports.*') ? 'bg-navy-soft text-white' : 'text-[#8d9bb0] hover:text-white hover:bg-navy-dark' }}">
+                            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                            </svg>
+                            <span>Laporan</span>
+                        </a>
+                    </nav>
+                    @elseif(Auth::user()->isKetua())
+                    <p class="text-[11px] font-semibold text-[#8d9bb0] uppercase tracking-wider px-3 mb-2">Menu Ketua</p>
+                    <nav class="space-y-1">
+                        <!-- Dashboard -->
+                        <a href="{{ route('ketua.dashboard') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('ketua.dashboard') ? 'bg-navy-soft text-white' : 'text-[#8d9bb0] hover:text-white hover:bg-navy-dark' }}">
+                            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+                            </svg>
+                            <span>Dashboard</span>
+                        </a>
 
-                                <!-- Persetujuan with Pending Badge -->
-                                @php
-                                    $pendingApprovalsCount = \App\Models\Transaction::where('status', 'pending')->count();
-                                @endphp
-                                <a href="{{ route('approvals.index') }}" class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('approvals.*') ? 'bg-navy-soft text-white' : 'text-[#8d9bb0] hover:text-white hover:bg-navy-dark' }}">
-                                    <div class="flex items-center gap-3">
-                                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                        </svg>
-                                        <span>Persetujuan</span>
-                                    </div>
-                                    @if($pendingApprovalsCount > 0)
-                                        <span class="w-5 h-5 rounded-full bg-lspyellow text-navy text-xs font-bold flex items-center justify-center">{{ $pendingApprovalsCount }}</span>
-                                    @endif
-                                </a>
+                        <!-- Persetujuan with Pending Badge -->
+                        @php
+                        $pendingApprovalsCount = \App\Models\Transaction::where('status', 'pending')->count();
+                        @endphp
+                        <a href="{{ route('approvals.index') }}" class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('approvals.*') ? 'bg-navy-soft text-white' : 'text-[#8d9bb0] hover:text-white hover:bg-navy-dark' }}">
+                            <div class="flex items-center gap-3">
+                                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                <span>Persetujuan</span>
+                            </div>
+                            @if($pendingApprovalsCount > 0)
+                            <span class="w-5 h-5 rounded-full bg-lspyellow text-navy text-xs font-bold flex items-center justify-center">{{ $pendingApprovalsCount }}</span>
+                            @endif
+                        </a>
 
-                                <!-- Buku Kas -->
-                                <a href="{{ route('cash-book.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('cash-book.*') ? 'bg-navy-soft text-white' : 'text-[#8d9bb0] hover:text-white hover:bg-navy-dark' }}">
-                                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
-                                    </svg>
-                                    <span>Buku Kas</span>
-                                </a>
+                        <!-- Buku Kas -->
+                        <a href="{{ route('cash-book.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('cash-book.*') ? 'bg-navy-soft text-white' : 'text-[#8d9bb0] hover:text-white hover:bg-navy-dark' }}">
+                            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                            </svg>
+                            <span>Buku Kas</span>
+                        </a>
 
-                                <!-- Laporan -->
-                                <a href="{{ route('financial-reports.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('financial-reports.*') ? 'bg-navy-soft text-white' : 'text-[#8d9bb0] hover:text-white hover:bg-navy-dark' }}">
-                                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
-                                    </svg>
-                                    <span>Laporan</span>
-                                </a>
-                            </nav>
-                        @endif
+                        <!-- Laporan -->
+                        <a href="{{ route('financial-reports.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('financial-reports.*') ? 'bg-navy-soft text-white' : 'text-[#8d9bb0] hover:text-white hover:bg-navy-dark' }}">
+                            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                            </svg>
+                            <span>Laporan</span>
+                        </a>
+                    </nav>
+                    @endif
                     @endauth
                 </div>
             </div>
@@ -228,41 +235,41 @@
 
                     <!-- User Profile Dropdown / Pill -->
                     @auth
-                        @php
-                            $user = Auth::user();
-                            $initials = collect(explode(' ', $user->name))->map(fn($w) => strtoupper(substr($w, 0, 1)))->take(2)->join('');
-                        @endphp
-                        <div class="relative group">
-                            <div class="flex items-center gap-2.5 pl-2 pr-1 py-1 rounded-full border border-lspgray-border hover:bg-lspgray-bg cursor-pointer transition-colors">
-                                <div class="w-8 h-8 rounded-full bg-[#e8f7f5] text-teal text-xs font-bold flex items-center justify-center">
-                                    {{ $initials }}
-                                </div>
-                                <div class="text-left pr-1">
-                                    <p class="text-xs font-semibold leading-tight text-lspgray-text">{{ $user->name }}</p>
-                                    <p class="text-[10px] text-lspgray-muted leading-tight capitalize">{{ $user->role }}</p>
-                                </div>
-                                <svg class="w-3.5 h-3.5 text-lspgray-soft mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                                </svg>
+                    @php
+                    $user = Auth::user();
+                    $initials = collect(explode(' ', $user->name))->map(fn($w) => strtoupper(substr($w, 0, 1)))->take(2)->join('');
+                    @endphp
+                    {{-- Dropdown profil yang dapat dibuka dengan klik atau keyboard. --}}
+                    <details class="relative">
+                        <summary class="flex items-center gap-2.5 pl-2 pr-1 py-1 rounded-full border border-lspgray-border hover:bg-lspgray-bg cursor-pointer transition-colors list-none">
+                            <div class="w-8 h-8 rounded-full bg-[#e8f7f5] text-teal text-xs font-bold flex items-center justify-center">
+                                {{ $initials }}
                             </div>
+                            <div class="text-left pr-1">
+                                <p class="text-xs font-semibold leading-tight text-lspgray-text">{{ $user->name }}</p>
+                                <p class="text-[10px] text-lspgray-muted leading-tight capitalize">{{ $user->role }}</p>
+                            </div>
+                            <svg class="w-3.5 h-3.5 text-lspgray-soft mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </summary>
 
-                            <!-- Dropdown Menu -->
-                            <div class="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg border border-lspgray-border py-1.5 hidden group-hover:block z-50">
-                                <div class="px-4 py-2 border-b border-lspgray-border">
-                                    <p class="text-xs font-semibold text-lspgray-text">{{ $user->name }}</p>
-                                    <p class="text-[11px] text-lspgray-muted truncate">{{ $user->email }}</p>
-                                </div>
-                                <form method="POST" action="{{ route('logout') }}">
-                                    @csrf
-                                    <button type="submit" class="w-full text-left px-4 py-2 text-xs text-lspred hover:bg-red-50 flex items-center gap-2">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
-                                        </svg>
-                                        <span>Keluar (Logout)</span>
-                                    </button>
-                                </form>
+                        <div class="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg border border-lspgray-border py-1.5 z-50">
+                            <div class="px-4 py-2 border-b border-lspgray-border">
+                                <p class="text-xs font-semibold text-lspgray-text">{{ $user->name }}</p>
+                                <p class="text-[11px] text-lspgray-muted truncate">{{ $user->email }}</p>
                             </div>
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit" class="w-full text-left px-4 py-2 text-xs text-lspred hover:bg-red-50 flex items-center gap-2">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                                    </svg>
+                                    <span>Keluar (Logout)</span>
+                                </button>
+                            </form>
                         </div>
+                    </details>
                     @endauth
                 </div>
             </header>
@@ -271,27 +278,27 @@
             <!-- FLASH ALERTS -->
             <div class="px-8 pt-4">
                 @if(session('success'))
-                    <div class="p-4 mb-4 rounded-xl bg-lspgreen-soft border border-[#a3e3cd] text-[#0d6e50] text-sm flex items-center justify-between shadow-xs">
-                        <div class="flex items-center gap-2.5">
-                            <svg class="w-5 h-5 text-lspgreen shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                            </svg>
-                            <span>{{ session('success') }}</span>
-                        </div>
-                        <button type="button" onclick="this.parentElement.remove()" class="text-lspgreen hover:text-[#0d6e50] font-bold">&times;</button>
+                <div class="p-4 mb-4 rounded-xl bg-lspgreen-soft border border-[#a3e3cd] text-[#0d6e50] text-sm flex items-center justify-between shadow-xs">
+                    <div class="flex items-center gap-2.5">
+                        <svg class="w-5 h-5 text-lspgreen shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span>{{ session('success') }}</span>
                     </div>
+                    <button type="button" onclick="this.parentElement.remove()" class="text-lspgreen hover:text-[#0d6e50] font-bold">&times;</button>
+                </div>
                 @endif
 
                 @if(session('error'))
-                    <div class="p-4 mb-4 rounded-xl bg-lspred-soft border border-[#f5b8b8] text-[#a82222] text-sm flex items-center justify-between shadow-xs">
-                        <div class="flex items-center gap-2.5">
-                            <svg class="w-5 h-5 text-lspred shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                            </svg>
-                            <span>{{ session('error') }}</span>
-                        </div>
-                        <button type="button" onclick="this.parentElement.remove()" class="text-lspred hover:text-[#a82222] font-bold">&times;</button>
+                <div class="p-4 mb-4 rounded-xl bg-lspred-soft border border-[#f5b8b8] text-[#a82222] text-sm flex items-center justify-between shadow-xs">
+                    <div class="flex items-center gap-2.5">
+                        <svg class="w-5 h-5 text-lspred shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span>{{ session('error') }}</span>
                     </div>
+                    <button type="button" onclick="this.parentElement.remove()" class="text-lspred hover:text-[#a82222] font-bold">&times;</button>
+                </div>
                 @endif
             </div>
 
@@ -304,4 +311,5 @@
 
     @stack('scripts')
 </body>
+
 </html>
