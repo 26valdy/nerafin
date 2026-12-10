@@ -9,6 +9,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+// Model untuk mengambil transaksi penggunaan tabungan asesor.
+use App\Models\Transaction;
 
 // Controller pengelolaan tabungan asesor per tahun buku (setoran, pemakaian, dan ekspor).
 class AssessorSavingController extends Controller
@@ -16,13 +18,19 @@ class AssessorSavingController extends Controller
     // Menampilkan rekap tabungan asesor per tahun beserta opsi tahun dan ringkasan saldo.
     public function index(Request $request): View
     {
+        // Validasi bulan yang dipilih, lalu gunakan bulan berjalan jika tidak ada pilihan.
+        $validated = $request->validate([
+            'month' => ['nullable', 'integer', 'between:1,12'],
+        ]);
+
         $year = (int) $request->input('year', now()->year);
+        $month = (int) ($validated['month'] ?? now()->month);
         $search = $request->input('search');
         $yearOptions = AssessorSaving::query()
             ->distinct()
             ->orderByDesc('year')
             ->pluck('year')
-            ->map(fn ($savingYear) => (int) $savingYear)
+            ->map(fn($savingYear) => (int) $savingYear)
             ->push(now()->year)
             ->push($year)
             ->unique()
@@ -36,11 +44,23 @@ class AssessorSavingController extends Controller
         if (!empty($search)) {
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('code', 'like', "%{$search}%");
+                    ->orWhere('code', 'like', "%{$search}%");
             });
         }
 
         $assessors = $query->orderBy('id')->get();
+
+        // Rekap penggunaan tabungan yang sudah disetujui untuk bulan dan tahun terpilih.
+        $monthlyUsage = Transaction::query()
+            ->where('status', 'approved')
+            ->whereNotNull('approved_at')
+            ->whereYear('approved_at', $year)
+            ->whereMonth('approved_at', $month)
+            ->whereNotNull('assessor_saving_id')
+            ->where('saving_used_amount', '>', 0)
+            ->get(['assessor_id', 'saving_used_amount'])
+            ->groupBy('assessor_id')
+            ->map(fn($transactions) => (float) $transactions->sum('saving_used_amount'));
 
         // Ringkasan total simpanan, pemakaian, dan saldo akhir pada tahun terpilih
         $totalSaved = (float) AssessorSaving::where('year', $year)->sum('saved_amount');
@@ -63,7 +83,10 @@ class AssessorSavingController extends Controller
             'endingBalance',
             'activeAssessorsCount',
             'totalAssessorsCount',
-            'allActiveAssessors'
+            'allActiveAssessors',
+            // Kirim pilihan bulan dan rekap penggunaannya ke halaman.
+            'month',
+            'monthlyUsage',
         ));
     }
 
